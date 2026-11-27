@@ -1,0 +1,163 @@
+.gallery {
+  position: relative;
+  padding: 0.4rem 0.4rem 0.8rem;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(54, 137, 110, 0.11), transparent 58%),
+    rgba(4, 16, 12, 0.45);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.canvasHost {
+  position: relative;
+  width: 100%;
+  height: 360px;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+.loading {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  color: var(--muted);
+  font-size: 0.72rem;
+  transform: translate(-50%, -50%);
+}
+
+.labels {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0 0.4rem;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.06rem;
+  padding: 0.35rem 0.2rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+  text-align: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.label:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.labelSelected {
+  color: var(--mint);
+  background: var(--mint-soft);
+  border-color: rgba(111, 233, 189, 0.22);
+}
+
+.label small {
+  color: var(--muted);
+  font-size: 0.56rem;
+}
+
+.help {
+  display: block;
+  padding-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.fallback {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.fallback > p {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.fallbackGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.5rem;
+}
+
+.fallbackOrb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.7rem 0.5rem;
+  color: var(--muted-strong);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.fallbackOrb > span {
+  width: 52px;
+  height: 52px;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.72), transparent 9%),
+    radial-gradient(circle at 66% 72%, rgba(111, 233, 189, 0.42), transparent 48%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  box-shadow: inset -10px -12px 20px rgba(0, 0, 0, 0.32);
+}
+
+.fallbackOrb strong {
+  font-size: 0.7rem;
+}
+
+.fallbackOrb small {
+  color: var(--muted);
+  font-size: 0.58rem;
+}
+
+.fallbackSelected {
+  border-color: rgba(111, 233, 189, 0.4);
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+
+@media (max-width: 640px) {
+  .canvasHost {
+    height: 260px;
+  }
+
+  .labels {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .label {
+    flex: 0 0 auto;
+    min-width: 62px;
+  }
+
+  .label small {
+    display: none;
+  }
+}

@@ -1,0 +1,37 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 62vh;
+  max-width: 620px;
+}
+
+.code {
+  margin-bottom: -0.4rem;
+  color: rgba(111, 233, 189, 0.16);
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 18vw, 12rem);
+  line-height: 1;
+}
+
+.wrap h1 {
+  margin-bottom: 0.7rem;
+}
+
+.wrap p {
+  color: var(--muted);
+}
+
+.link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 0.7rem;
+  padding: 0.6rem 1rem;
+  color: #042019;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--mint);
+  border-radius: 999px;
+}

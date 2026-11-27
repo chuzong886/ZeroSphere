@@ -1,0 +1,16 @@
+MediaPipe Tasks Vision assets
+=============================
+
+Files:
+- public/vendor/mediapipe/wasm/*  (copied from @mediapipe/tasks-vision 0.10.22)
+- public/vendor/mediapipe/pose_landmarker_lite.task
+
+Model source:
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+
+Version: Pose Landmarker Lite, float16, model bundle version 1.
+Copyright: Google LLC.
+License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+The files are redistributed unmodified for local, in-browser pose recognition.
+Camera frames are processed in the browser and are never uploaded by this app.

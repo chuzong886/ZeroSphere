@@ -1,0 +1,1531 @@
+[
+  {
+    "id": "cola",
+    "name": "可乐",
+    "aliases": [
+      "汽水",
+      "肥宅快乐水"
+    ],
+    "category": "drink",
+    "servingLabel": "1 罐 330 ml",
+    "servingAmount": 330,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 42,
+      "sugarG": 9.94,
+      "fatG": 0.25,
+      "proteinG": 0
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Beverages, carbonated, cola, regular · FDC 174852 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/174852/nutrients"
+  },
+  {
+    "id": "diet-cola",
+    "name": "无糖可乐",
+    "aliases": [
+      "零度可乐",
+      "无糖汽水"
+    ],
+    "category": "drink",
+    "servingLabel": "1 罐 330 ml",
+    "servingAmount": 330,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 0,
+      "sugarG": 0,
+      "fatG": 0,
+      "proteinG": 0
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Beverages, carbonated, low calorie, cola or pepper-types, with sodium saccharin, contains caffeine · FDC 171876 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171876/nutrients"
+  },
+  {
+    "id": "orange-juice",
+    "name": "橙汁",
+    "aliases": [
+      "鲜橙汁"
+    ],
+    "category": "drink",
+    "servingLabel": "1 杯 250 ml",
+    "servingAmount": 250,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 45,
+      "sugarG": 8.4,
+      "fatG": 0.2,
+      "proteinG": 0.7
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Orange juice, raw (Includes foods for USDA's Food Distribution Program) · FDC 169098 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169098/nutrients"
+  },
+  {
+    "id": "apple-juice",
+    "name": "苹果汁",
+    "aliases": [
+      "果汁"
+    ],
+    "category": "drink",
+    "servingLabel": "1 杯 250 ml",
+    "servingAmount": 250,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 46,
+      "sugarG": 9.62,
+      "fatG": 0.13,
+      "proteinG": 0.1
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Apple juice, canned or bottled, unsweetened, without added ascorbic acid · FDC 173933 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/173933/nutrients"
+  },
+  {
+    "id": "whole-milk",
+    "name": "全脂牛奶",
+    "aliases": [
+      "纯牛奶",
+      "牛奶"
+    ],
+    "category": "drink",
+    "servingLabel": "1 盒 250 ml",
+    "servingAmount": 250,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 61,
+      "sugarG": 5.05,
+      "fatG": 3.25,
+      "proteinG": 3.15
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Milk, whole, 3.25% milkfat, with added vitamin D · FDC 171265 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171265/nutrients"
+  },
+  {
+    "id": "skim-milk",
+    "name": "脱脂牛奶",
+    "aliases": [
+      "低脂牛奶",
+      "脱脂奶"
+    ],
+    "category": "drink",
+    "servingLabel": "1 盒 250 ml",
+    "servingAmount": 250,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 34,
+      "sugarG": 5.09,
+      "fatG": 0.08,
+      "proteinG": 3.37
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) · FDC 171269 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171269/nutrients"
+  },
+  {
+    "id": "soy-milk",
+    "name": "豆浆",
+    "aliases": [
+      "豆奶",
+      "原味豆浆"
+    ],
+    "category": "drink",
+    "servingLabel": "1 杯 250 ml",
+    "servingAmount": 250,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 54,
+      "sugarG": 3.99,
+      "fatG": 1.75,
+      "proteinG": 3.27
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Soymilk, original and vanilla, unfortified · FDC 172446 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/172446/nutrients"
+  },
+  {
+    "id": "coconut-water",
+    "name": "椰子水",
+    "aliases": [
+      "椰青水",
+      "椰水"
+    ],
+    "category": "drink",
+    "servingLabel": "1 个约 300 ml",
+    "servingAmount": 300,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 19,
+      "sugarG": 2.61,
+      "fatG": 0.2,
+      "proteinG": 0.72
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Nuts, coconut water (liquid from coconuts) · FDC 170174 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/170174/nutrients"
+  },
+  {
+    "id": "green-tea",
+    "name": "绿茶",
+    "aliases": [
+      "茶水",
+      "清茶"
+    ],
+    "category": "drink",
+    "servingLabel": "1 杯 500 ml",
+    "servingAmount": 500,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 1,
+      "sugarG": 0,
+      "fatG": 0,
+      "proteinG": 0.22
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Beverages, tea, green, brewed, regular · FDC 171917 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171917/nutrients"
+  },
+  {
+    "id": "black-tea",
+    "name": "红茶",
+    "aliases": [
+      "茶水",
+      "热红茶"
+    ],
+    "category": "drink",
+    "servingLabel": "1 杯 500 ml",
+    "servingAmount": 500,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 1,
+      "sugarG": 0,
+      "fatG": 0,
+      "proteinG": 0
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Beverages, tea, black, brewed, prepared with tap water · FDC 173227 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/173227/nutrients"
+  },
+  {
+    "id": "coffee",
+    "name": "黑咖啡",
+    "aliases": [
+      "美式咖啡",
+      "咖啡"
+    ],
+    "category": "drink",
+    "servingLabel": "1 杯 240 ml",
+    "servingAmount": 240,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 1,
+      "sugarG": 0,
+      "fatG": 0.02,
+      "proteinG": 0.12
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Beverages, coffee, brewed, prepared with tap water · FDC 171890 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171890/nutrients"
+  },
+  {
+    "id": "drinking-water",
+    "name": "饮用水",
+    "aliases": [
+      "水",
+      "白水",
+      "矿泉水"
+    ],
+    "category": "drink",
+    "servingLabel": "1 瓶 500 ml",
+    "servingAmount": 500,
+    "servingUnit": "ml",
+    "nutritionPer100": {
+      "caloriesKcal": 0,
+      "sugarG": 0,
+      "fatG": 0,
+      "proteinG": 0
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Beverages, water, tap, drinking · FDC 173647 · 每100g原始值，按1g≈1ml换算",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/173647/nutrients"
+  },
+  {
+    "id": "steamed-rice",
+    "name": "白米饭",
+    "aliases": [
+      "米饭",
+      "白饭",
+      "大米饭"
+    ],
+    "category": "staple",
+    "servingLabel": "1 碗 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 151,
+      "sugarG": null,
+      "fatG": 0.27,
+      "proteinG": 3.2
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Rice, white, steamed, Chinese restaurant · FDC 169712",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169712/nutrients"
+  },
+  {
+    "id": "brown-rice",
+    "name": "糙米饭",
+    "aliases": [
+      "糙米",
+      "杂粮饭"
+    ],
+    "category": "staple",
+    "servingLabel": "1 碗 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 123,
+      "sugarG": 0.24,
+      "fatG": 0.97,
+      "proteinG": 2.74
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program) · FDC 169704",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169704/nutrients"
+  },
+  {
+    "id": "fried-rice",
+    "name": "炒饭（无肉）",
+    "aliases": [
+      "素炒饭",
+      "蛋炒饭"
+    ],
+    "category": "staple",
+    "servingLabel": "1 盘 250 g",
+    "servingAmount": 250,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 174,
+      "sugarG": 0.56,
+      "fatG": 2.96,
+      "proteinG": 4.05
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, fried rice, without meat · FDC 167668",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/167668/nutrients"
+  },
+  {
+    "id": "egg-noodles",
+    "name": "鸡蛋面（煮）",
+    "aliases": [
+      "面条",
+      "挂面",
+      "煮面"
+    ],
+    "category": "staple",
+    "servingLabel": "1 碗 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 138,
+      "sugarG": 0.4,
+      "fatG": 2.07,
+      "proteinG": 4.54
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Noodles, egg, cooked, enriched, with added salt · FDC 168919",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168919/nutrients"
+  },
+  {
+    "id": "rice-noodles",
+    "name": "米粉（煮）",
+    "aliases": [
+      "米线",
+      "河粉"
+    ],
+    "category": "staple",
+    "servingLabel": "1 碗 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 108,
+      "sugarG": 0.03,
+      "fatG": 0.2,
+      "proteinG": 1.79
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Rice noodles, cooked · FDC 168914",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168914/nutrients"
+  },
+  {
+    "id": "oats-dry",
+    "name": "燕麦片（干）",
+    "aliases": [
+      "燕麦",
+      "即食燕麦"
+    ],
+    "category": "staple",
+    "servingLabel": "1 份 40 g",
+    "servingAmount": 40,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 379,
+      "sugarG": 0.99,
+      "fatG": 6.52,
+      "proteinG": 13.2
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Cereals, oats, regular and quick, not fortified, dry · FDC 173904",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/173904/nutrients"
+  },
+  {
+    "id": "baked-sweet-potato",
+    "name": "烤红薯",
+    "aliases": [
+      "红薯",
+      "地瓜",
+      "番薯"
+    ],
+    "category": "staple",
+    "servingLabel": "1 个 150 g",
+    "servingAmount": 150,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 90,
+      "sugarG": 6.48,
+      "fatG": 0.15,
+      "proteinG": 2.01
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Sweet potato, cooked, baked in skin, flesh, without salt · FDC 168483",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168483/nutrients"
+  },
+  {
+    "id": "boiled-corn",
+    "name": "煮玉米",
+    "aliases": [
+      "玉米",
+      "甜玉米"
+    ],
+    "category": "staple",
+    "servingLabel": "1 根 150 g",
+    "servingAmount": 150,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 96,
+      "sugarG": 4.54,
+      "fatG": 1.5,
+      "proteinG": 3.41
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Corn, sweet, yellow, cooked, boiled, drained, without salt · FDC 169999",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169999/nutrients"
+  },
+  {
+    "id": "baked-potato",
+    "name": "烤土豆",
+    "aliases": [
+      "土豆",
+      "马铃薯"
+    ],
+    "category": "staple",
+    "servingLabel": "1 个 150 g",
+    "servingAmount": 150,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 93,
+      "sugarG": 1.18,
+      "fatG": 0.13,
+      "proteinG": 2.5
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Potatoes, baked, flesh and skin, without salt · FDC 170093",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/170093/nutrients"
+  },
+  {
+    "id": "whole-wheat-bread",
+    "name": "全麦面包",
+    "aliases": [
+      "吐司",
+      "面包"
+    ],
+    "category": "staple",
+    "servingLabel": "2 片 60 g",
+    "servingAmount": 60,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 252,
+      "sugarG": 4.34,
+      "fatG": 3.5,
+      "proteinG": 12.4
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Bread, whole-wheat, commercially prepared · FDC 172688",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/172688/nutrients"
+  },
+  {
+    "id": "instant-noodles",
+    "name": "方便面（干面块）",
+    "aliases": [
+      "泡面",
+      "公仔面"
+    ],
+    "category": "staple",
+    "servingLabel": "1 包 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 440,
+      "sugarG": 1.98,
+      "fatG": 17.6,
+      "proteinG": 10.2
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Soup, ramen noodle, any flavor, dry · FDC 171177",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171177/nutrients"
+  },
+  {
+    "id": "kung-pao-chicken",
+    "name": "宫保鸡丁",
+    "aliases": [
+      "宫爆鸡丁"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 129,
+      "sugarG": 3.03,
+      "fatG": 6.98,
+      "proteinG": 9.76
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, kung pao chicken · FDC 167676",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/167676/nutrients"
+  },
+  {
+    "id": "general-tso-chicken",
+    "name": "左宗棠鸡",
+    "aliases": [
+      "左宗棠鸡块"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 295,
+      "sugarG": 11.6,
+      "fatG": 16.4,
+      "proteinG": 12.9
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, general tso's chicken · FDC 167675",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/167675/nutrients"
+  },
+  {
+    "id": "sweet-sour-chicken",
+    "name": "甜酸鸡",
+    "aliases": [
+      "糖醋鸡",
+      "咕噜鸡"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 250,
+      "sugarG": 11.5,
+      "fatG": 12.6,
+      "proteinG": 10.1
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, sweet and sour chicken · FDC 168081",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168081/nutrients"
+  },
+  {
+    "id": "sweet-sour-pork",
+    "name": "甜酸猪肉",
+    "aliases": [
+      "糖醋里脊",
+      "咕噜肉"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 270,
+      "sugarG": 10.3,
+      "fatG": 15.7,
+      "proteinG": 8.91
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, sweet and sour pork · FDC 168082",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168082/nutrients"
+  },
+  {
+    "id": "sesame-chicken",
+    "name": "芝麻鸡",
+    "aliases": [
+      "芝麻鸡块"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 293,
+      "sugarG": 16,
+      "fatG": 14.2,
+      "proteinG": 14.3
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, sesame chicken · FDC 168087",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168087/nutrients"
+  },
+  {
+    "id": "orange-chicken",
+    "name": "陈皮鸡",
+    "aliases": [
+      "橙汁鸡",
+      "香橙鸡"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 262,
+      "sugarG": 13.6,
+      "fatG": 12.7,
+      "proteinG": 14.5
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, orange chicken · FDC 167679",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/167679/nutrients"
+  },
+  {
+    "id": "beef-broccoli",
+    "name": "西兰花炒牛肉",
+    "aliases": [
+      "牛肉西兰花",
+      "芥蓝牛肉"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 105,
+      "sugarG": 2.41,
+      "fatG": 5.3,
+      "proteinG": 7.08
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, beef and vegetables · FDC 168072",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168072/nutrients"
+  },
+  {
+    "id": "shrimp-vegetables",
+    "name": "虾仁炒蔬菜",
+    "aliases": [
+      "虾仁时蔬"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 78,
+      "sugarG": 2.16,
+      "fatG": 4.05,
+      "proteinG": 5.9
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, shrimp and vegetables · FDC 168080",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168080/nutrients"
+  },
+  {
+    "id": "chicken-vegetables",
+    "name": "鸡肉炒蔬菜",
+    "aliases": [
+      "鸡肉时蔬"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 200 g",
+    "servingAmount": 200,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 95,
+      "sugarG": 2.93,
+      "fatG": 4.56,
+      "proteinG": 8.18
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, chicken and vegetables · FDC 167678",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/167678/nutrients"
+  },
+  {
+    "id": "chicken-chow-mein",
+    "name": "鸡肉炒面",
+    "aliases": [
+      "鸡丝炒面"
+    ],
+    "category": "dish",
+    "servingLabel": "1 盘 250 g",
+    "servingAmount": 250,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 85,
+      "sugarG": 1.74,
+      "fatG": 2.8,
+      "proteinG": 6.76
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, chicken chow mein · FDC 168083",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168083/nutrients"
+  },
+  {
+    "id": "vegetable-chow-mein",
+    "name": "素炒面",
+    "aliases": [
+      "蔬菜炒面"
+    ],
+    "category": "dish",
+    "servingLabel": "1 盘 250 g",
+    "servingAmount": 250,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 43,
+      "sugarG": 2.63,
+      "fatG": 1.68,
+      "proteinG": 1.34
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · 美式中餐馆菜品样本 · Restaurant, Chinese, vegetable chow mein, without meat or noodles · FDC 168084",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168084/nutrients"
+  },
+  {
+    "id": "wonton-soup",
+    "name": "馄饨汤",
+    "aliases": [
+      "云吞汤",
+      "抄手汤"
+    ],
+    "category": "dish",
+    "servingLabel": "1 碗 300 g",
+    "servingAmount": 300,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 32,
+      "sugarG": 0.34,
+      "fatG": 0.26,
+      "proteinG": 2.08
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Soup, wonton, Chinese restaurant · FDC 171821",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171821/nutrients"
+  },
+  {
+    "id": "egg-drop-soup",
+    "name": "蛋花汤",
+    "aliases": [
+      "鸡蛋汤"
+    ],
+    "category": "dish",
+    "servingLabel": "1 碗 300 g",
+    "servingAmount": 300,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 27,
+      "sugarG": 0.09,
+      "fatG": 0.61,
+      "proteinG": 1.16
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Soup, egg drop, Chinese restaurant · FDC 174807",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/174807/nutrients"
+  },
+  {
+    "id": "hot-sour-soup",
+    "name": "酸辣汤",
+    "aliases": [
+      "酸辣羹"
+    ],
+    "category": "dish",
+    "servingLabel": "1 碗 300 g",
+    "servingAmount": 300,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 39,
+      "sugarG": 0.42,
+      "fatG": 1.21,
+      "proteinG": 2.58
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Soup, hot and sour, Chinese restaurant · FDC 174808",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/174808/nutrients"
+  },
+  {
+    "id": "spring-roll",
+    "name": "素春卷",
+    "aliases": [
+      "春卷",
+      "炸春卷"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 214,
+      "sugarG": 5.96,
+      "fatG": 6.97,
+      "proteinG": 5.95
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Egg rolls, vegetable, frozen, prepared · FDC 172105",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/172105/nutrients"
+  },
+  {
+    "id": "frozen-potsticker",
+    "name": "冷冻猪肉锅贴（未熟）",
+    "aliases": [
+      "锅贴",
+      "煎饺",
+      "猪肉饺子"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 136,
+      "sugarG": 2.76,
+      "fatG": 5.52,
+      "proteinG": 8.28
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Potsticker or wonton, pork and vegetable, frozen, unprepared · FDC 169773",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169773/nutrients"
+  },
+  {
+    "id": "boiled-egg",
+    "name": "水煮蛋",
+    "aliases": [
+      "鸡蛋",
+      "白煮蛋"
+    ],
+    "category": "dish",
+    "servingLabel": "1 个 50 g",
+    "servingAmount": 50,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 155,
+      "sugarG": 1.12,
+      "fatG": 10.6,
+      "proteinG": 12.6
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Egg, whole, cooked, hard-boiled · FDC 173424",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/173424/nutrients"
+  },
+  {
+    "id": "chicken-breast",
+    "name": "鸡胸肉（熟）",
+    "aliases": [
+      "鸡胸",
+      "鸡胸肉"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 165,
+      "sugarG": 0,
+      "fatG": 3.57,
+      "proteinG": 31
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Chicken, broilers or fryers, breast, meat only, cooked, roasted · FDC 171477",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171477/nutrients"
+  },
+  {
+    "id": "chicken-thigh",
+    "name": "鸡腿肉（熟）",
+    "aliases": [
+      "鸡腿",
+      "去骨鸡腿"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 179,
+      "sugarG": 0,
+      "fatG": 8.15,
+      "proteinG": 24.8
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Chicken, broilers or fryers, thigh, meat only, cooked, roasted · FDC 172388",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/172388/nutrients"
+  },
+  {
+    "id": "pork-tenderloin",
+    "name": "猪里脊（熟）",
+    "aliases": [
+      "里脊肉",
+      "瘦猪肉"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 143,
+      "sugarG": 0,
+      "fatG": 3.51,
+      "proteinG": 26.2
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted · FDC 168250",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168250/nutrients"
+  },
+  {
+    "id": "beef-sirloin",
+    "name": "牛排（瘦，熟）",
+    "aliases": [
+      "牛肉",
+      "西冷牛排"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 188,
+      "sugarG": 0,
+      "fatG": 6.55,
+      "proteinG": 30.3
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Beef, top sirloin, steak, separable lean only, trimmed to 0\" fat, choice, cooked, broiled · FDC 168635",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168635/nutrients"
+  },
+  {
+    "id": "salmon",
+    "name": "三文鱼（熟）",
+    "aliases": [
+      "鲑鱼",
+      "烤三文鱼"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 206,
+      "sugarG": 0,
+      "fatG": 12.4,
+      "proteinG": 22.1
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Fish, salmon, Atlantic, farmed, cooked, dry heat · FDC 175168",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/175168/nutrients"
+  },
+  {
+    "id": "shrimp",
+    "name": "虾（熟）",
+    "aliases": [
+      "大虾",
+      "白灼虾"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 99,
+      "sugarG": null,
+      "fatG": 0.28,
+      "proteinG": 24
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Crustaceans, shrimp, cooked · FDC 175180",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/175180/nutrients"
+  },
+  {
+    "id": "firm-tofu",
+    "name": "北豆腐",
+    "aliases": [
+      "老豆腐",
+      "硬豆腐"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 78,
+      "sugarG": 0.6,
+      "fatG": 4.17,
+      "proteinG": 9.04
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari) · FDC 172448",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/172448/nutrients"
+  },
+  {
+    "id": "soft-tofu",
+    "name": "嫩豆腐",
+    "aliases": [
+      "南豆腐",
+      "软豆腐"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 61,
+      "sugarG": 0.7,
+      "fatG": 3.69,
+      "proteinG": 7.17
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Tofu, soft, prepared with calcium sulfate and magnesium chloride (nigari) · FDC 172449",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/172449/nutrients"
+  },
+  {
+    "id": "edamame",
+    "name": "毛豆（熟）",
+    "aliases": [
+      "青豆",
+      "毛豆"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 141,
+      "sugarG": null,
+      "fatG": 6.4,
+      "proteinG": 12.4
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Soybeans, green, cooked, boiled, drained, without salt · FDC 169283",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169283/nutrients"
+  },
+  {
+    "id": "chickpeas",
+    "name": "鹰嘴豆（熟）",
+    "aliases": [
+      "鸡豆",
+      "雪莲子"
+    ],
+    "category": "dish",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 164,
+      "sugarG": 4.8,
+      "fatG": 2.59,
+      "proteinG": 8.86
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt · FDC 173757",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/173757/nutrients"
+  },
+  {
+    "id": "banana",
+    "name": "香蕉",
+    "aliases": [
+      "蕉"
+    ],
+    "category": "fruit",
+    "servingLabel": "1 根 120 g",
+    "servingAmount": 120,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 89,
+      "sugarG": 12.2,
+      "fatG": 0.33,
+      "proteinG": 1.09
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Bananas, raw · FDC 173944",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/173944/nutrients"
+  },
+  {
+    "id": "apple",
+    "name": "苹果",
+    "aliases": [
+      "红苹果",
+      "青苹果"
+    ],
+    "category": "fruit",
+    "servingLabel": "1 个 180 g",
+    "servingAmount": 180,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 52,
+      "sugarG": 10.4,
+      "fatG": 0.17,
+      "proteinG": 0.26
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Apples, raw, with skin (Includes foods for USDA's Food Distribution Program) · FDC 171688",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/171688/nutrients"
+  },
+  {
+    "id": "orange",
+    "name": "橙子",
+    "aliases": [
+      "橙",
+      "甜橙"
+    ],
+    "category": "fruit",
+    "servingLabel": "1 个 180 g",
+    "servingAmount": 180,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 47,
+      "sugarG": 9.35,
+      "fatG": 0.12,
+      "proteinG": 0.94
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Oranges, raw, all commercial varieties · FDC 169097",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169097/nutrients"
+  },
+  {
+    "id": "broccoli",
+    "name": "西兰花（熟）",
+    "aliases": [
+      "西蓝花",
+      "绿花菜"
+    ],
+    "category": "vegetable",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 35,
+      "sugarG": 1.39,
+      "fatG": 0.41,
+      "proteinG": 2.38
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Broccoli, cooked, boiled, drained, without salt · FDC 169967",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169967/nutrients"
+  },
+  {
+    "id": "tomato",
+    "name": "番茄",
+    "aliases": [
+      "西红柿"
+    ],
+    "category": "vegetable",
+    "servingLabel": "1 个 150 g",
+    "servingAmount": 150,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 18,
+      "sugarG": 2.63,
+      "fatG": 0.2,
+      "proteinG": 0.88
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Tomatoes, red, ripe, raw, year round average · FDC 170457",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/170457/nutrients"
+  },
+  {
+    "id": "cucumber",
+    "name": "黄瓜",
+    "aliases": [
+      "青瓜"
+    ],
+    "category": "vegetable",
+    "servingLabel": "1 根 150 g",
+    "servingAmount": 150,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 15,
+      "sugarG": 1.67,
+      "fatG": 0.11,
+      "proteinG": 0.65
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Cucumber, with peel, raw · FDC 168409",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168409/nutrients"
+  },
+  {
+    "id": "carrot",
+    "name": "胡萝卜",
+    "aliases": [
+      "红萝卜"
+    ],
+    "category": "vegetable",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 41,
+      "sugarG": 4.74,
+      "fatG": 0.24,
+      "proteinG": 0.93
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Carrots, raw · FDC 170393",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/170393/nutrients"
+  },
+  {
+    "id": "chinese-cabbage",
+    "name": "大白菜",
+    "aliases": [
+      "白菜",
+      "结球白菜"
+    ],
+    "category": "vegetable",
+    "servingLabel": "1 份 150 g",
+    "servingAmount": 150,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 16,
+      "sugarG": 1.41,
+      "fatG": 0.2,
+      "proteinG": 1.2
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Cabbage, chinese (pe-tsai), raw · FDC 169979",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169979/nutrients"
+  },
+  {
+    "id": "shiitake",
+    "name": "香菇（熟）",
+    "aliases": [
+      "冬菇",
+      "花菇"
+    ],
+    "category": "vegetable",
+    "servingLabel": "1 份 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 56,
+      "sugarG": 3.84,
+      "fatG": 0.22,
+      "proteinG": 1.56
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Mushrooms, shiitake, cooked, without salt · FDC 168437",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/168437/nutrients"
+  },
+  {
+    "id": "peanuts",
+    "name": "花生（干烤）",
+    "aliases": [
+      "花生米",
+      "烤花生"
+    ],
+    "category": "snack",
+    "servingLabel": "1 小把 30 g",
+    "servingAmount": 30,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 587,
+      "sugarG": 4.9,
+      "fatG": 49.7,
+      "proteinG": 24.4
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Peanuts, all types, dry-roasted, without salt · FDC 173806",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/173806/nutrients"
+  },
+  {
+    "id": "almonds",
+    "name": "杏仁",
+    "aliases": [
+      "巴旦木",
+      "扁桃仁"
+    ],
+    "category": "snack",
+    "servingLabel": "1 小把 30 g",
+    "servingAmount": 30,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 579,
+      "sugarG": 4.35,
+      "fatG": 49.9,
+      "proteinG": 21.2
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Nuts, almonds · FDC 170567",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/170567/nutrients"
+  },
+  {
+    "id": "walnuts",
+    "name": "核桃",
+    "aliases": [
+      "核桃仁"
+    ],
+    "category": "snack",
+    "servingLabel": "1 小把 30 g",
+    "servingAmount": 30,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 654,
+      "sugarG": 2.61,
+      "fatG": 65.2,
+      "proteinG": 15.2
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Nuts, walnuts, english · FDC 170187",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/170187/nutrients"
+  },
+  {
+    "id": "dark-chocolate",
+    "name": "黑巧克力",
+    "aliases": [
+      "黑巧",
+      "70%巧克力"
+    ],
+    "category": "snack",
+    "servingLabel": "2 块 20 g",
+    "servingAmount": 20,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 598,
+      "sugarG": 24,
+      "fatG": 42.6,
+      "proteinG": 7.79
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Chocolate, dark, 70-85% cacao solids · FDC 170273",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/170273/nutrients"
+  },
+  {
+    "id": "potato-chips",
+    "name": "薯片",
+    "aliases": [
+      "薯条",
+      "洋芋片"
+    ],
+    "category": "snack",
+    "servingLabel": "1 小包 30 g",
+    "servingAmount": 30,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 532,
+      "sugarG": 0.33,
+      "fatG": 34,
+      "proteinG": 6.39
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Snacks, potato chips, plain, salted · FDC 169677",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/169677/nutrients"
+  },
+  {
+    "id": "popcorn",
+    "name": "爆米花（无油）",
+    "aliases": [
+      "爆米花"
+    ],
+    "category": "snack",
+    "servingLabel": "1 份 30 g",
+    "servingAmount": 30,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 387,
+      "sugarG": 0.87,
+      "fatG": 4.54,
+      "proteinG": 12.9
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Snacks, popcorn, air-popped · FDC 167959",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/167959/nutrients"
+  },
+  {
+    "id": "vanilla-ice-cream",
+    "name": "香草冰淇淋",
+    "aliases": [
+      "冰淇淋",
+      "雪糕"
+    ],
+    "category": "snack",
+    "servingLabel": "1 球 100 g",
+    "servingAmount": 100,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 207,
+      "sugarG": 21.2,
+      "fatG": 11,
+      "proteinG": 3.5
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Ice creams, vanilla · FDC 167575",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/167575/nutrients"
+  },
+  {
+    "id": "saltine-crackers",
+    "name": "苏打饼干",
+    "aliases": [
+      "梳打饼",
+      "咸饼干"
+    ],
+    "category": "snack",
+    "servingLabel": "1 份 30 g",
+    "servingAmount": 30,
+    "servingUnit": "g",
+    "nutritionPer100": {
+      "caloriesKcal": 418,
+      "sugarG": 1.29,
+      "fatG": 8.64,
+      "proteinG": 9.46
+    },
+    "ingredients": [],
+    "additives": [],
+    "source": "USDA FoodData Central · SR Legacy 2018-04 · Crackers, saltines (includes oyster, soda, soup) · FDC 172746",
+    "sourceType": "usda",
+    "sourceUrl": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/172746/nutrients"
+  }
+]
