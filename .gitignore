@@ -9,3 +9,8 @@ playwright-report/
 test-results/
 .DS_Store
 Thumbs.db
+# local research downloads and scratch scripts
+.research/
+
+# Qoder Sites local binding
+*.qoder.site

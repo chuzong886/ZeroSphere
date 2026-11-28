@@ -52,7 +52,7 @@ export interface VisualAggregate {
 export interface IntakePayload extends NutrientValues {
   foodName: string
   amount: number
-  unit: 'g' | 'ml' | 'serving'
+  unit: 'g' | 'ml' | 'serving' | 'portion'
   servingLabel: string
   ingredients: string[]
   additives: string[]
@@ -92,6 +92,7 @@ export interface ExercisePayload {
   weightKg: number | null
   estimatedKcal: number | null
   burnedComponentIds: string[]
+  burnedComponentGrams?: Record<string, number>
 }
 
 export interface ExerciseEvent extends EventBase {
@@ -173,21 +174,28 @@ export interface LocalFood {
   id: string
   name: string
   aliases: string[]
-  category: 'drink' | 'dish' | 'snack' | 'staple' | 'fruit' | 'vegetable'
+  category: 'drink' | 'dish' | 'snack' | 'staple' | 'fruit' | 'vegetable' | 'ingredient'
   servingLabel: string
   servingAmount: number
-  servingUnit: 'g' | 'ml'
+  servingUnit: 'g' | 'ml' | 'portion'
   nutritionPer100: NutrientValues
   ingredients: string[]
   additives: string[]
+  keywords: string[]
   source: string
-  sourceType: 'open-food-facts' | 'usda' | 'reference' | 'packaged'
+  sourceType:
+    | 'open-food-facts'
+    | 'usda'
+    | 'taiwan-fda'
+    | 'scientific-data'
+    | 'reference'
+    | 'packaged'
   sourceUrl: string
 }
 
 export interface FoodSearchCandidate {
   food: LocalFood
-  match: 'exact' | 'alias' | 'fuzzy'
+  match: 'exact' | 'alias' | 'keyword' | 'fuzzy'
 }
 
 export interface SyncStateView {

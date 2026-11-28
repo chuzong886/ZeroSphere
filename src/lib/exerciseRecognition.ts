@@ -5,6 +5,7 @@ export interface ExerciseDefinition {
   name: string
   short: string
   met: number
+  secondsPerRep: number
   goalReps: number
   cues: string[]
   caution: string
@@ -16,6 +17,7 @@ export const EXERCISES: ExerciseDefinition[] = [
     name: '坐姿双手上举',
     short: '坐在椅子上，双臂举过头顶再放下',
     met: 2.5,
+    secondsPerRep: 4,
     goalReps: 15,
     cues: ['坐稳，脚掌贴地', '双臂同时向上举过头顶', '回到肩膀以下才算一次'],
     caution: '肩部不适时改为单臂，或退出运动。'
@@ -25,6 +27,7 @@ export const EXERCISES: ExerciseDefinition[] = [
     name: '原地深蹲',
     short: '屈膝下蹲，再站直',
     met: 5,
+    secondsPerRep: 3,
     goalReps: 12,
     cues: ['双脚与肩同宽', '膝盖朝脚尖方向，蹲到大约 100°', '完全站直才算一次'],
     caution: '膝盖或腰部疼痛时不要继续。'
@@ -34,6 +37,7 @@ export const EXERCISES: ExerciseDefinition[] = [
     name: '开合跳',
     short: '双臂上举、双脚分开，再收拢',
     met: 8,
+    secondsPerRep: 1.6,
     goalReps: 20,
     cues: ['双脚同时分开', '双手举过头顶', '回到并拢姿势才算一次'],
     caution: '膝踝不适或楼下需要安静时改选坐姿上举。'
@@ -47,6 +51,19 @@ export function exerciseById(id: ExerciseKind): ExerciseDefinition {
 export function estimateExerciseKcal(met: number, weightKg: number | null, durationSec: number): number | null {
   if (!weightKg || weightKg <= 0 || durationSec <= 0) return null
   return Math.round(((met * 3.5 * weightKg) / 200) * (durationSec / 60) * 10) / 10
+}
+
+export function estimateExerciseRepKcal(
+  exercise: ExerciseDefinition,
+  weightKg: number | null,
+  heightCm: number | null
+): number | null {
+  if (!weightKg || weightKg <= 0 || !heightCm || heightCm <= 0) return null
+  const heightFactor = heightCm / 170
+  const kcal = ((exercise.met * 3.5 * weightKg) / 200)
+    * (exercise.secondsPerRep / 60)
+    * heightFactor
+  return Math.round(kcal * 1000) / 1000
 }
 
 export interface PosePoint {

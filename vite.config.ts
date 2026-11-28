@@ -45,7 +45,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json,wasm,task}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,wasm,task,glb}'],
         maximumFileSizeToCacheInBytes: 24 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/functions\//, /^\/api\//, /^\/__qoder_auth\//, /^\/__local\//]
@@ -58,7 +58,11 @@ export default defineConfig({
     }
   },
   server: {
+    host: '127.0.0.1',
     port: 5173,
+    watch: {
+      ignored: ['**/资产/**']
+    },
     proxy: {
       '/functions/v1/app': {
         target: 'http://127.0.0.1:8000',
@@ -95,7 +99,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'functions/tests/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'tests/functions/**/*.test.ts'],
     coverage: {
       reporter: ['text']
     }

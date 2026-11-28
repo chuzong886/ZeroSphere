@@ -1,0 +1,107 @@
+.receipt {
+  position: relative;
+  width: min(360px, 100%);
+  margin: 0 auto;
+  padding: 1.4rem 1.3rem 1.6rem;
+  color: #2a3340;
+  font-family: var(--font-mono);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.7), transparent 40%),
+    #f6efe1;
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
+}
+
+.receiptHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-align: center;
+}
+
+.receiptHeader span {
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #6b7468;
+}
+
+.receiptHeader strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1c2430;
+}
+
+.receiptHeader small {
+  font-size: 0.74rem;
+  color: #6b7468;
+}
+
+.dashed {
+  height: 0;
+  margin: 0.8rem 0;
+  border-top: 1px dashed #aaae9d;
+}
+
+.receiptRows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.receiptRows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.82rem;
+}
+
+.receiptRows dt {
+  color: #60746c;
+}
+
+.receiptRows dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #10281f;
+}
+
+.receiptNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.receiptNotes p {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: #7a8277;
+}
+
+.receipt footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  margin-top: 0.9rem;
+  font-size: 0.7rem;
+  color: #61756b;
+  text-align: center;
+}
+
+.receiptTear {
+  position: absolute;
+  right: 0;
+  bottom: -7px;
+  left: 0;
+  height: 8px;
+  background:
+    linear-gradient(45deg, transparent 33%, #f6efe1 33%, #f6efe1 66%, transparent 66%),
+    linear-gradient(-45deg, transparent 33%, #f6efe1 33%, #f6efe1 66%, transparent 66%);
+  background-size: 12px 16px;
+}

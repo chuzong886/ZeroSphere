@@ -116,11 +116,11 @@ export function renderSlip(data: SlipData): HTMLCanvasElement {
   return canvas
 }
 
-export function slipToDataUrl(data: SlipData): string {
+function slipToDataUrl(data: SlipData): string {
   return renderSlip(data).toDataURL('image/png')
 }
 
-export function downloadDataUrl(dataUrl: string, filename: string): void {
+function downloadDataUrl(dataUrl: string, filename: string): void {
   const link = document.createElement('a')
   link.href = dataUrl
   link.download = filename
@@ -131,10 +131,4 @@ export function downloadDataUrl(dataUrl: string, filename: string): void {
 
 export function downloadSlip(data: SlipData, filename: string): void {
   downloadDataUrl(slipToDataUrl(data), filename)
-}
-
-export function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  downloadDataUrl(url, filename)
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
 }

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "planet-ring",
+    "label": "清零球 · 旋转砂带",
+    "file": "01-planet-ring-animated.glb",
+    "subjectNode": "Planet_Sphere_Glass",
+    "focus": [0, 0.31, 0],
+    "animation": { "clip": "Ring Spin", "durationSeconds": 7.5 }
+  },
+  {
+    "id": "glass-bottle",
+    "label": "透明玻璃瓶",
+    "file": "02-glass-bottle-static.glb",
+    "subjectNode": "Bottle_Clear_Glass",
+    "focus": [0, 0.50, 0],
+    "animation": null
+  }
+]

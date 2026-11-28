@@ -253,7 +253,7 @@ function validEventPayload(type, payload) {
     return (
       boundedText(payload.foodName, 120) &&
       finiteNumber(payload.amount, 0.0001, 100000) &&
-      ['g', 'ml', 'serving'].includes(payload.unit) &&
+      ['g', 'ml', 'serving', 'portion'].includes(payload.unit) &&
       boundedText(payload.servingLabel, 80) &&
       nutrients(payload) &&
       stringList(payload.ingredients, 60, 160) &&

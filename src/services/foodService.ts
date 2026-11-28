@@ -1,5 +1,5 @@
 import type { FoodSearchCandidate, LocalFood, NutrientValues } from '@/domain/types'
-import { fuzzyScore, normalizeSearchText } from '@/domain/food'
+import { searchFoods } from '@/domain/food'
 import { ApiError, apiRequest } from '@/lib/api'
 
 let foodCache: LocalFood[] | null = null
@@ -25,6 +25,7 @@ export function validateFoodDataset(data: unknown): LocalFood[] {
       'nutritionPer100',
       'ingredients',
       'additives',
+      'keywords',
       'source',
       'sourceType',
       'sourceUrl'
@@ -39,11 +40,15 @@ export function validateFoodDataset(data: unknown): LocalFood[] {
     const name = String(item.name ?? '').trim()
     if (!name) throw new Error(`${id} 缺少名称`)
     const category = item.category
-    if (!['drink', 'dish', 'snack', 'staple', 'fruit', 'vegetable'].includes(String(category))) {
+    if (!['drink', 'dish', 'snack', 'staple', 'fruit', 'vegetable', 'ingredient'].includes(String(category))) {
       throw new Error(`${id} category 非法`)
     }
     const sourceType = item.sourceType
-    if (!['open-food-facts', 'usda', 'reference', 'packaged'].includes(String(sourceType))) {
+    if (
+      !['open-food-facts', 'usda', 'taiwan-fda', 'scientific-data', 'reference', 'packaged'].includes(
+        String(sourceType)
+      )
+    ) {
       throw new Error(`${id} sourceType 非法`)
     }
     const sourceUrl = String(item.sourceUrl ?? '')
@@ -55,7 +60,12 @@ export function validateFoodDataset(data: unknown): LocalFood[] {
       throw new Error(`${id} servingAmount 非法`)
     }
     const servingUnit = item.servingUnit
-    if (servingUnit !== 'g' && servingUnit !== 'ml') throw new Error(`${id} servingUnit 非法`)
+    if (servingUnit !== 'g' && servingUnit !== 'ml' && servingUnit !== 'portion') {
+      throw new Error(`${id} servingUnit 非法`)
+    }
+    if (servingUnit === 'portion' && servingAmount !== 1) {
+      throw new Error(`${id} 人份条目 servingAmount 必须为 1`)
+    }
     const nutritionRaw = (item.nutritionPer100 ?? {}) as Record<string, unknown>
     const allowedNutrients = new Set(['caloriesKcal', 'sugarG', 'fatG', 'proteinG'])
     for (const key of Object.keys(nutritionRaw)) {
@@ -77,6 +87,15 @@ export function validateFoodDataset(data: unknown): LocalFood[] {
       proteinG: nutrient('proteinG')
     }
     const aliases = Array.isArray(item.aliases) ? item.aliases.map(String) : []
+    const keywords = Array.isArray(item.keywords)
+      ? Array.from(
+          new Set(
+            item.keywords
+              .map((keyword) => String(keyword).trim())
+              .filter((keyword) => keyword.length > 0 && keyword.length <= 40)
+          )
+        ).slice(0, 80)
+      : []
     return {
       id,
       name,
@@ -88,6 +107,7 @@ export function validateFoodDataset(data: unknown): LocalFood[] {
       nutritionPer100,
       ingredients: Array.isArray(item.ingredients) ? item.ingredients.map(String) : [],
       additives: Array.isArray(item.additives) ? item.additives.map(String) : [],
+      keywords,
       source,
       sourceType: sourceType as LocalFood['sourceType'],
       sourceUrl
@@ -104,31 +124,7 @@ export async function loadLocalFoods(): Promise<LocalFood[]> {
 }
 
 export function searchLocalFoods(foods: LocalFood[], query: string): FoodSearchCandidate[] {
-  const normalized = normalizeSearchText(query)
-  if (!normalized) return []
-  const candidates: FoodSearchCandidate[] = []
-  for (const food of foods) {
-    if (normalizeSearchText(food.name) === normalized) {
-      candidates.push({ food, match: 'exact' })
-      continue
-    }
-    if (food.aliases.some((alias) => normalizeSearchText(alias) === normalized)) {
-      candidates.push({ food, match: 'alias' })
-      continue
-    }
-    const scores = [
-      fuzzyScore(normalized, food.name),
-      ...food.aliases.map((alias) => fuzzyScore(normalized, alias))
-    ]
-    const best = Math.max(...scores)
-    if (best >= 35) candidates.push({ food, match: 'fuzzy' })
-  }
-  return candidates
-    .sort((a, b) => {
-      const rank = { exact: 0, alias: 1, fuzzy: 2 }
-      return rank[a.match] - rank[b.match] || a.food.name.localeCompare(b.food.name)
-    })
-    .slice(0, 12)
+  return searchFoods(foods, query).map(({ food, match }) => ({ food, match }))
 }
 
 export interface BarcodeProduct {

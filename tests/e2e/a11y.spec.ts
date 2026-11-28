@@ -9,7 +9,7 @@ test.describe('keyboard, screen reader and motion preferences', () => {
 
   test('skip link moves focus to the main region', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: '建立身体基准' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '先建立身体档案' })).toBeVisible()
     await page.keyboard.press('Tab')
     const focused = page.locator(':focus')
     await expect(focused).toHaveText('跳到主要内容')
@@ -41,16 +41,14 @@ test.describe('keyboard, screen reader and motion preferences', () => {
   test('screen reader structure exposes names and text alternatives', async ({ page }) => {
     await onboard(page)
     await expect(page.getByRole('status').filter({ hasText: '身体档案已保存' })).toBeVisible()
-    await expect(page.getByRole('progressbar', { name: '今日饮水进度' })).toHaveAttribute(
+    await expect(page.getByRole('progressbar', { name: '饮水进度' })).toHaveAttribute(
       'aria-valuemax',
       '2300'
     )
-    const listRegion = page.getByRole('region', { name: '玻璃球成分文本列表' })
-    if (!(await listRegion.isVisible())) {
-      await page.getByRole('button', { name: '文本列表' }).click()
-    }
+    await page.getByRole('button', { name: '切换到列表视图' }).click()
+    const listRegion = page.getByRole('region', { name: '今日成分列表' })
     await expect(listRegion).toBeVisible()
-    await expect(page.getByRole('heading', { name: '球里的全部成分' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '成分列表' })).toBeVisible()
 
     await page.goto('/food')
     const tabs = page.getByRole('tab')
@@ -68,6 +66,7 @@ test.describe('keyboard, screen reader and motion preferences', () => {
   test('tabs and primary controls are reachable with the keyboard only', async ({ page }) => {
     await onboard(page)
     await page.goto('/settings')
+    await page.getByRole('tab', { name: '偏好' }).click()
     const reduceMotion = page.getByRole('switch', { name: '减少动效' })
     await reduceMotion.focus()
     await page.keyboard.press('Enter')
@@ -79,9 +78,9 @@ test.describe('keyboard, screen reader and motion preferences', () => {
     await page.getByRole('tab', { name: /名称查询/ }).focus()
     await page.keyboard.press('Enter')
     const searchButton = page.getByRole('button', { name: '查找' })
-    await expect(searchButton).toBeEnabled()
     const searchInput = page.getByLabel('食物或饮品名称')
     await searchInput.fill('可乐')
+    await expect(searchButton).toBeEnabled()
     await page.keyboard.press('Tab')
     await expect(searchButton).toBeFocused()
     await page.keyboard.press('Enter')
@@ -99,9 +98,11 @@ test.describe('reduced motion preference', () => {
 
   test('respects the operating system preference until the user overrides it', async ({ page }) => {
     await page.goto('/settings')
+    await page.getByRole('tab', { name: '偏好' }).click()
     const toggle = page.getByRole('switch', { name: '减少动效' })
     await expect(toggle).toHaveAttribute('aria-checked', 'true')
     await page.reload()
+    await page.getByRole('tab', { name: '偏好' }).click()
     await expect(page.getByRole('switch', { name: '减少动效' })).toHaveAttribute('aria-checked', 'true')
   })
 })

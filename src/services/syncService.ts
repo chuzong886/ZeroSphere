@@ -120,7 +120,10 @@ function parseCloudEvent(row: CloudEventRow): DomainEvent {
       payload: {
         foodName: String(payload.foodName ?? '未命名食物').slice(0, 120),
         amount: Number(payload.amount) || 0,
-        unit: payload.unit === 'ml' || payload.unit === 'serving' ? payload.unit : 'g',
+        unit:
+          payload.unit === 'ml' || payload.unit === 'serving' || payload.unit === 'portion'
+            ? payload.unit
+            : 'g',
         servingLabel: String(payload.servingLabel ?? ''),
         ...asNutrients(payload),
         ingredients: Array.isArray(payload.ingredients)
@@ -168,7 +171,14 @@ function parseCloudEvent(row: CloudEventRow): DomainEvent {
         estimatedKcal: asNutrient(payload.estimatedKcal),
         burnedComponentIds: Array.isArray(payload.burnedComponentIds)
           ? payload.burnedComponentIds.map(String)
-          : []
+          : [],
+        burnedComponentGrams: Object.fromEntries(
+          Object.entries(payloadObject(payload.burnedComponentGrams))
+            .filter((entry): entry is [string, number] => (
+              typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] > 0
+            ))
+            .slice(0, 80)
+        )
       }
     }
   }

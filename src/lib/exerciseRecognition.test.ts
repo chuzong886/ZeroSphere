@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   estimateExerciseKcal,
+  estimateExerciseRepKcal,
+  exerciseById,
   recognitionHint,
   RepCounter,
   type PosePoint
@@ -139,6 +141,15 @@ describe('exercise estimates and hints', () => {
     expect(estimateExerciseKcal(8, 65, 30)).toBe(4.6)
     expect(estimateExerciseKcal(5, null, 60)).toBeNull()
     expect(estimateExerciseKcal(5, 65, 0)).toBeNull()
+  })
+
+  it('estimates energy per rep from MET, weight, height and tempo', () => {
+    const squat = exerciseById('squat')
+    expect(estimateExerciseRepKcal(squat, 65, 170)).toBe(0.284)
+    expect(estimateExerciseRepKcal(squat, 130, 170)).toBe(0.569)
+    expect(estimateExerciseRepKcal(squat, 65, 187)).toBe(0.313)
+    expect(estimateExerciseRepKcal(squat, null, 170)).toBeNull()
+    expect(estimateExerciseRepKcal(squat, 65, null)).toBeNull()
   })
 
   it('explains what is missing from the frame', () => {

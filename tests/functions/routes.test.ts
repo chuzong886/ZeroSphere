@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { application, contentHash } from '../routes.mjs'
+// @ts-expect-error -- the deployed Function is plain JS without type declarations
+import { application, contentHash } from '../../functions/routes.mjs'
 import { createMemoryRuntime } from '../../dev/memory-runtime'
 import { createFakeOpenFoodFacts } from '../../dev/fake-off'
 

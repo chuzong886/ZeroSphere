@@ -1,33 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { appStore } from '@/app/AppStore'
 import { useAppStore } from '@/app/useAppStore'
 import { usePreferences } from '@/app/preferences'
-import type { ExerciseKind, ExercisePayload, VisualObject } from '@/domain/types'
+import { useScene, useVessel } from '@/scene/SceneProvider'
+import { experimentLimits, type BurnUpdate } from '@/web3d/experiment'
+import type { ExerciseKind, ExercisePayload } from '@/domain/types'
 import { createId } from '@/domain/seed'
+import { visualEnergyKcal } from '@/domain/nutrition'
 import {
   EXERCISES,
   RepCounter,
-  estimateExerciseKcal,
+  estimateExerciseRepKcal,
   exerciseById,
   recognitionHint,
   type PosePoint
 } from '@/lib/exerciseRecognition'
-import {
-  cameraFailureMessage,
-  createPoseLandmarker,
-  openExerciseCamera,
-  stopCamera
-} from '@/services/poseService'
+import { cameraFailureMessage, createPoseLandmarker, openExerciseCamera, stopCamera } from '@/services/poseService'
 import { playBurnTone, playCompleteTone } from '@/lib/sound'
 import { downloadSlip } from '@/lib/slipImage'
 import type { PoseLandmarker } from '@mediapipe/tasks-vision'
-import { ReceiptPreview } from '@/components/FoodVisuals'
 import { Button } from '@/components/ui'
-import shared from '@/styles/shared.module.css'
 import styles from './ExercisePage.module.css'
 
-type SessionStatus = 'idle' | 'starting' | 'active' | 'finished'
+type SessionStatus = 'idle' | 'starting' | 'active' | 'finishing' | 'finished'
 
 interface ProofData {
   exercise: ExerciseKind
@@ -36,26 +33,15 @@ interface ProofData {
   auxiliaryReps: number
   durationSec: number
   estimatedKcal: number | null
+  repEnergyKcal: number | null
   burnedComponentIds: string[]
   timestamp: string
   payload: ExercisePayload
 }
 
 const CONNECTIONS: Array<[number, number]> = [
-  [11, 12],
-  [11, 13],
-  [13, 15],
-  [12, 14],
-  [14, 16],
-  [23, 24],
-  [23, 25],
-  [25, 27],
-  [24, 26],
-  [26, 28],
-  [11, 23],
-  [12, 24],
-  [15, 19],
-  [16, 20]
+  [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [23, 24], [23, 25],
+  [25, 27], [24, 26], [26, 28], [11, 23], [12, 24], [15, 19], [16, 20]
 ]
 
 function drawPose(canvas: HTMLCanvasElement, video: HTMLVideoElement, landmarks: PosePoint[] | null) {
@@ -97,20 +83,24 @@ export function ExercisePage() {
   const summary = useAppStore((state) => state.summary)
   const profile = useAppStore((state) => state.profile)
   const preferences = usePreferences()
+  const host = useScene()
+  const vesselStatus = useVessel('planet-ring')
   const [selected, setSelected] = useState<ExerciseKind>('seated-raise')
   const [status, setStatus] = useState<SessionStatus>('idle')
+  const [cameraRequested, setCameraRequested] = useState(false)
   const [cameraReady, setCameraReady] = useState(false)
   const [setupError, setSetupError] = useState('')
-  const [hint, setHint] = useState('准备好后开始，摄像头画面不会上传')
+  const [hint, setHint] = useState('准备好后开始')
   const [cameraReps, setCameraReps] = useState(0)
   const [auxiliaryReps, setAuxiliaryReps] = useState(0)
   const [burnedIds, setBurnedIds] = useState<string[]>([])
   const [flashKey, setFlashKey] = useState(0)
-  const [elapsed, setElapsed] = useState(0)
   const [proof, setProof] = useState<ProofData | null>(null)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const [burnRevision, setBurnRevision] = useState(0)
+  const [energyKcal, setEnergyKcal] = useState(0)
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const overlayRef = useRef<HTMLCanvasElement>(null)
@@ -125,40 +115,107 @@ export function ExercisePage() {
   const cameraRepsRef = useRef(0)
   const auxiliaryRef = useRef(0)
   const burnedRef = useRef<string[]>([])
-  const availableRef = useRef<VisualObject[]>(summary.visualObjects)
-  const noObjectNotifiedRef = useRef(false)
+  const burnedGramsRef = useRef<Record<string, number>>({})
+  const energyRef = useRef(0)
   const eventIdRef = useRef<string | null>(null)
   const startTokenRef = useRef(0)
-
-  availableRef.current = summary.visualObjects
+  const orbSig = useRef('')
+  const orbOrderRef = useRef(new Map<string, number>())
 
   const definition = exerciseById(selected)
   const totalReps = cameraReps + auxiliaryReps
+  const repEnergyKcal = estimateExerciseRepKcal(definition, profile?.weightKg ?? null, profile?.heightCm ?? null)
   const remainingObjects = summary.visualObjects.filter((object) => !burnedIds.includes(object.id))
 
-  const burnNextObject = useCallback((): boolean => {
-    const currentBurned = new Set(burnedRef.current)
-    const next = availableRef.current.find((object) => !currentBurned.has(object.id))
-    if (!next) {
-      if (!noObjectNotifiedRef.current) {
-        noObjectNotifiedRef.current = true
-        appStore.notify('info', '玻璃球里没有可燃烧的成分，运动仍会正常记录')
+  const orbReady = Boolean(host) && vesselStatus.state === 'ready'
+    && (vesselStatus.vessel === 'planet-ring' || vesselStatus.vessel === 'planet-ring-fire')
+  const burnsPending = Boolean(host?.hasPendingBurns)
+  useEffect(() => {
+    if (!host || !orbReady) return
+    const signature = summary.visualObjects.map((o) => `${o.id}:${o.grams}`).join(',')
+    if (signature === orbSig.current) return
+    orbOrderRef.current.clear()
+    let cancelled = false
+    void (async () => {
+      host.clear()
+      host.setLevel(Math.round(Math.min(1, summary.waterMl / (profile?.waterGoalMl ?? 2000)) * 100))
+      let total = 0
+      for (const object of summary.visualObjects) {
+        if (cancelled) return
+        if (total >= experimentLimits.maxPieces) break
+        const definition = host.ingredientByKind(object.kind)
+        if (!definition) continue
+        const added = await host.addPiece(
+          definition,
+          visualEnergyKcal(object.kind, object.grams),
+          object.grams
+        )
+        if (cancelled) return
+        if (!added) continue
+        const order = host.experiment?.lastAddedOrder
+        if (order != null) orbOrderRef.current.set(object.id, order)
+        total += 1
       }
-      return false
+      if (!cancelled) orbSig.current = signature
+    })()
+    return () => {
+      cancelled = true
     }
-    burnedRef.current = [...burnedRef.current, next.id]
-    setBurnedIds(burnedRef.current)
+  }, [host, orbReady, summary.visualObjects, summary.waterMl, profile?.waterGoalMl])
+
+  const addExerciseEnergy = useCallback((): boolean => {
+    const kcal = estimateExerciseRepKcal(
+      exerciseById(selected),
+      profile?.weightKg ?? null,
+      profile?.heightCm ?? null
+    )
+    if (kcal === null) return false
+    energyRef.current += kcal
+    setEnergyKcal(Math.round(energyRef.current * 10) / 10)
+    if (!host?.consumeEnergy(kcal)) return false
     setFlashKey((value) => value + 1)
     playBurnTone(preferences.sound)
     return true
-  }, [preferences.sound])
+  }, [host, preferences.sound, profile?.heightCm, profile?.weightKg, selected])
+
+  useEffect(() => {
+    if (!host || vesselStatus.state !== 'ready') return
+    return host.onBurnUpdate((update: BurnUpdate | null) => {
+      setBurnRevision((value) => value + 1)
+      if (!update) return
+      const objectId = [...orbOrderRef.current.entries()].find(([, order]) => order === update.order)?.[0]
+      const object = summary.visualObjects.find((item) => item.id === objectId)
+      if (!objectId || !object) return
+      if (update.consumed) {
+        burnedGramsRef.current[objectId] = object.grams
+        if (!burnedRef.current.includes(objectId)) {
+          burnedRef.current = [...burnedRef.current, objectId]
+          setBurnedIds(burnedRef.current)
+        }
+      } else {
+        burnedGramsRef.current[objectId] = Math.min(
+          object.grams,
+          (burnedGramsRef.current[objectId] ?? 0) + update.grams
+        )
+      }
+    })
+  }, [host, summary.visualObjects, vesselStatus.state])
+
+  useEffect(() => {
+    if (!host || (status !== 'idle' && status !== 'finished') || host.hasPendingBurns) return
+    void host.showVessel('planet-ring')
+  }, [host, status, burnRevision])
+
+  useEffect(() => () => {
+    if (host?.activeVessel === 'planet-ring-fire') void host.showVessel('planet-ring')
+  }, [host])
 
   const addAuxiliary = useCallback(() => {
     if (!activeRef.current) return
     auxiliaryRef.current += 1
     setAuxiliaryReps(auxiliaryRef.current)
-    burnNextObject()
-  }, [burnNextObject])
+    addExerciseEnergy()
+  }, [addExerciseEnergy])
 
   const clearSession = useCallback(() => {
     activeRef.current = false
@@ -192,26 +249,15 @@ export function ExercisePage() {
     }
   }
 
-  const finishSession = useCallback(() => {
-    if (!activeRef.current && status !== 'active') return
+  const completeSession = useCallback(() => {
     const durationSec = Math.max(1, Math.round((performance.now() - startAtRef.current) / 1000))
     const camera = cameraRepsRef.current
     const auxiliary = auxiliaryRef.current
-    const burned = [...burnedRef.current]
-    clearSession()
-    setElapsed(durationSec)
-    setStatus('idle')
-    setCameraReps(camera)
-    setAuxiliaryReps(auxiliary)
-
-    if (camera + auxiliary <= 0) {
-      setHint('没有有效动作，本次不生成运动记录')
-      appStore.notify('info', '没有有效动作，本次未写入记录')
-      return
-    }
-
     const current = exerciseById(selected)
-    const estimated = estimateExerciseKcal(current.met, profile?.weightKg ?? null, durationSec)
+    const repEnergy = estimateExerciseRepKcal(current, profile?.weightKg ?? null, profile?.heightCm ?? null)
+    const estimated = repEnergy === null
+      ? null
+      : Math.round((camera + auxiliary) * repEnergy * 10) / 10
     const data: ProofData = {
       exercise: selected,
       date: today,
@@ -219,7 +265,8 @@ export function ExercisePage() {
       auxiliaryReps: auxiliary,
       durationSec,
       estimatedKcal: estimated,
-      burnedComponentIds: burned,
+      repEnergyKcal: repEnergy,
+      burnedComponentIds: [...burnedRef.current],
       timestamp: new Date().toISOString(),
       payload: {
         exerciseType: selected,
@@ -229,7 +276,8 @@ export function ExercisePage() {
         met: current.met,
         weightKg: profile?.weightKg ?? null,
         estimatedKcal: estimated,
-        burnedComponentIds: burned
+        burnedComponentIds: [...burnedRef.current],
+        burnedComponentGrams: { ...burnedGramsRef.current }
       }
     }
     setProof(data)
@@ -239,7 +287,27 @@ export function ExercisePage() {
     setStatus('finished')
     playCompleteTone(preferences.sound)
     void saveExercise(data)
-  }, [clearSession, profile?.weightKg, selected, status, today, preferences.sound])
+  }, [profile?.heightCm, profile?.weightKg, saveExercise, selected, today, preferences.sound])
+
+  const finishSession = useCallback(() => {
+    if (!activeRef.current && status !== 'active') return
+    const hasReps = cameraRepsRef.current + auxiliaryRef.current > 0
+    clearSession()
+    setCameraReps(cameraRepsRef.current)
+    setAuxiliaryReps(auxiliaryRef.current)
+    if (!hasReps) {
+      setStatus('idle')
+      setHint('没有有效动作，本次不生成运动记录')
+      appStore.notify('info', '没有有效动作，本次未写入记录')
+      return
+    }
+    setStatus('finishing')
+  }, [clearSession, status])
+
+  useEffect(() => {
+    if (status !== 'finishing' || host?.hasPendingBurns) return
+    completeSession()
+  }, [completeSession, host, status, burnRevision])
 
   useEffect(() => {
     return () => {
@@ -248,7 +316,14 @@ export function ExercisePage() {
       if (hadSession) {
         const durationSec = Math.max(1, Math.round((performance.now() - startAtRef.current) / 1000))
         const current = exerciseById(selected)
-        const estimated = estimateExerciseKcal(current.met, profile?.weightKg ?? null, durationSec)
+        const repEnergy = estimateExerciseRepKcal(
+          current,
+          profile?.weightKg ?? null,
+          profile?.heightCm ?? null
+        )
+        const estimated = repEnergy === null
+          ? null
+          : Math.round((cameraRepsRef.current + auxiliaryRef.current) * repEnergy * 10) / 10
         const payload: ExercisePayload = {
           exerciseType: selected,
           cameraReps: cameraRepsRef.current,
@@ -257,7 +332,8 @@ export function ExercisePage() {
           met: current.met,
           weightKg: profile?.weightKg ?? null,
           estimatedKcal: estimated,
-          burnedComponentIds: [...burnedRef.current]
+          burnedComponentIds: [...burnedRef.current],
+          burnedComponentGrams: { ...burnedGramsRef.current }
         }
         void appStore.addExercise(payload).catch(() => {
           appStore.notify('error', '离开运动页时保存失败，请重新记录')
@@ -270,15 +346,7 @@ export function ExercisePage() {
       landmarkerRef.current?.close()
       landmarkerRef.current = null
     }
-  }, [profile?.weightKg, selected])
-
-  useEffect(() => {
-    if (status !== 'active') return
-    const timer = setInterval(() => {
-      setElapsed(Math.floor((performance.now() - startAtRef.current) / 1000))
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [status])
+  }, [profile?.heightCm, profile?.weightKg, selected])
 
   useEffect(() => {
     if (status !== 'active') return
@@ -312,7 +380,7 @@ export function ExercisePage() {
             if (completed) {
               cameraRepsRef.current += 1
               setCameraReps(cameraRepsRef.current)
-              burnNextObject()
+              addExerciseEnergy()
             }
           }
           if (now - lastHintRef.current > 260) {
@@ -331,25 +399,28 @@ export function ExercisePage() {
     if (status === 'starting' || status === 'active') return
     const token = startTokenRef.current + 1
     startTokenRef.current = token
-    setStatus('starting')
+    setCameraRequested(true)
+    flushSync(() => setStatus('starting'))
     setSetupError('')
     setHint('正在启动摄像头与本地姿态模型…')
     setCameraReps(0)
     setAuxiliaryReps(0)
     setBurnedIds([])
-    setElapsed(0)
     setProof(null)
     setSaved(false)
     setSaveError('')
     setFlashKey(0)
+    setEnergyKcal(0)
     cameraRepsRef.current = 0
     auxiliaryRef.current = 0
+    energyRef.current = 0
     burnedRef.current = []
-    noObjectNotifiedRef.current = false
+    burnedGramsRef.current = {}
     eventIdRef.current = null
     startAtRef.current = performance.now()
     lastDetectRef.current = 0
     lastHintRef.current = 0
+    const fireReady = host?.showVessel('planet-ring-fire').catch(() => undefined)
 
     try {
       const video = videoRef.current
@@ -370,7 +441,7 @@ export function ExercisePage() {
         setCameraReady(false)
         if (startTokenRef.current !== token) return
         setStatus('idle')
-        setSetupError('本地姿态模型没有加载成功。可以重试，或先用空格做明确标记的辅助计数。')
+        setSetupError('本地姿态模型没有加载成功。可以重试，或先用空格做辅助计数。')
         setHint('摄像头已释放；仅辅助计数也可保存记录')
         return
       }
@@ -382,6 +453,8 @@ export function ExercisePage() {
         return
       }
       counterRef.current = new RepCounter(selected)
+      await fireReady
+      if (startTokenRef.current !== token) return
       activeRef.current = true
       startAtRef.current = performance.now()
       setStatus('active')
@@ -398,21 +471,40 @@ export function ExercisePage() {
     }
   }
 
-  const startAuxiliaryOnly = () => {
-    setStatus('active')
-    setCameraReady(false)
+  const startAuxiliaryOnly = async () => {
+    const token = startTokenRef.current + 1
+    startTokenRef.current = token
+    setCameraRequested(false)
+    flushSync(() => setStatus('starting'))
     setSetupError('')
-    setHint('仅辅助计数模式：每次按空格都会明确标记为“辅助”')
-    activeRef.current = true
-    startAtRef.current = performance.now()
-    cameraRepsRef.current = 0
-    auxiliaryRef.current = 0
+    setHint('正在切换燃烧球…')
     setCameraReps(0)
     setAuxiliaryReps(0)
-    burnedRef.current = []
     setBurnedIds([])
-    setElapsed(0)
+    setProof(null)
     setSaved(false)
+    setSaveError('')
+    setFlashKey(0)
+    setEnergyKcal(0)
+    cameraRepsRef.current = 0
+    auxiliaryRef.current = 0
+    energyRef.current = 0
+    burnedRef.current = []
+    burnedGramsRef.current = {}
+    eventIdRef.current = null
+    try {
+      await host?.showVessel('planet-ring-fire')
+    } catch {
+      if (startTokenRef.current !== token) return
+      setStatus('idle')
+      setSetupError('燃烧球加载失败')
+      return
+    }
+    if (startTokenRef.current !== token) return
+    activeRef.current = true
+    startAtRef.current = performance.now()
+    setStatus('active')
+    setHint('仅辅助计数：每次按空格标记为辅助')
   }
 
   const cancelStart = () => {
@@ -430,7 +522,7 @@ export function ExercisePage() {
     setProof(null)
     setStatus('idle')
     setSetupError('')
-    setHint('准备好后开始，摄像头画面不会上传')
+    setHint('准备好后开始')
   }
 
   const proofSlip = useMemo(() => {
@@ -447,16 +539,28 @@ export function ExercisePage() {
         ['辅助标记', `${proof.auxiliaryReps} 次`],
         ['时长', `${proof.durationSec} 秒`],
         ['估算消耗', proof.estimatedKcal === null ? '体重未知，不估算' : `约 ${proof.estimatedKcal} kcal`],
-        ['燃烧成分', `${proof.burnedComponentIds.length} 个`]
+        ['每次供能', proof.repEnergyKcal === null ? '未知' : `约 ${proof.repEnergyKcal} kcal`],
+        ['已燃烧', `${Object.values(proof.payload.burnedComponentGrams ?? {}).reduce((sum, grams) => sum + grams, 0).toFixed(1)} g`]
       ] as Array<[string, string]>,
-      notes: [
-        `项目: ${def.name} · MET ${def.met}`,
-        '消耗是按体重、时长和 MET 的近似游戏反馈，不代表精确抵消摄入。',
-        '摄像头识别与辅助计数分开统计，不合并伪装成识别结果。'
-      ],
-      footer: 'movement is proof of effort'
+      notes: [`项目: ${def.name} · MET ${def.met}`],
+      footer: '运动记录'
     }
   }, [proof])
+
+  useEffect(() => {
+    if (!host) return
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const apply = () => {
+      const split = desktop.matches && (status === 'active' || status === 'starting')
+      host.setViewCenter(split ? 0.25 : null, 0.5, split ? 1.35 : 1)
+    }
+    apply()
+    desktop.addEventListener('change', apply)
+    return () => {
+      desktop.removeEventListener('change', apply)
+      host.setViewCenter(null)
+    }
+  }, [host, status])
 
   const saveProof = () => {
     if (!proofSlip || !proof) return
@@ -468,191 +572,142 @@ export function ExercisePage() {
   }
 
   return (
-    <section className={shared.page}>
-      <header className={shared.pageHeader}>
-        <div>
-          <p className={shared.eyebrow}>EXERCISE / CAMERA</p>
-          <h1>让球里的东西烧起来。</h1>
-          <p>摄像头在你的设备上做姿态识别，画面不上传。空格只作为明确标记的辅助计数。</p>
+    <>
+      <section
+        className={`${styles.panel} ${status === 'starting' || status === 'active' ? styles.panelLive : ''}`}
+        aria-label="运动控制"
+      >
+        <div className={styles.panelHead}>
+          <span className={styles.kicker}>运动</span>
+          <h1 className={styles.panelTitle}>{definition.name}</h1>
         </div>
-        <span className={styles.privacyPill}>本地推理 · 不上传视频</span>
-      </header>
 
-      <div className={styles.exerciseChooser} role="radiogroup" aria-label="选择运动项目">
-        {EXERCISES.map((exercise, index) => (
-          <button
-            key={exercise.id}
-            type="button"
-            role="radio"
-            aria-checked={selected === exercise.id}
-            className={`${styles.exerciseCard} ${selected === exercise.id ? styles.exerciseActive : ''}`}
-            onClick={() => changeExercise(exercise.id)}
-            disabled={status === 'active' || status === 'starting'}
-          >
-            <span className={styles.exerciseIndex}>0{index + 1}</span>
-            <span className={styles.exerciseBody}>
-              <strong>{exercise.name}</strong>
-              <small>{exercise.short}</small>
-              <span className={styles.met}>MET {exercise.met}</span>
-            </span>
-            <span className={styles.exerciseGoal}>目标 {exercise.goalReps}</span>
-          </button>
-        ))}
-      </div>
+        <div className={styles.chooser} role="radiogroup" aria-label="选择运动项目">
+          {EXERCISES.map((exercise, index) => (
+            <button
+              key={exercise.id}
+              type="button"
+              role="radio"
+              aria-checked={selected === exercise.id}
+              className={`${styles.exerciseCard} ${selected === exercise.id ? styles.exerciseActive : ''}`}
+              onClick={() => changeExercise(exercise.id)}
+              disabled={status === 'active' || status === 'starting'}
+            >
+              <span className={styles.exerciseIndex}>0{index + 1}</span>
+              <span className={styles.exerciseBody}>
+                <strong>{exercise.name}</strong>
+                <small>{exercise.short}</small>
+              </span>
+              <span className={styles.exerciseGoal}>MET {exercise.met} · {exercise.goalReps} 次</span>
+            </button>
+          ))}
+        </div>
 
-      {status === 'finished' && proof && proofSlip ? (
-        <div className={styles.finishedLayout}>
-          <div className={styles.proofStage}>
+        {status === 'finished' && proof && proofSlip ? (
+          <>
             <div className={styles.proofSeal} aria-hidden="true">
               <span>{proof.cameraReps + proof.auxiliaryReps}</span>
               次
             </div>
-            <ReceiptPreview {...proofSlip} />
-          </div>
-          <aside className={styles.proofPanel}>
-            <span className={styles.kicker}>SESSION CLOSED</span>
-            <h2>这次运动已经有证明。</h2>
             <dl className={styles.proofStats}>
               <div><dt>摄像头识别</dt><dd>{proof.cameraReps} 次</dd></div>
               <div><dt>辅助标记</dt><dd>{proof.auxiliaryReps} 次</dd></div>
               <div><dt>时长</dt><dd>{proof.durationSec} 秒</dd></div>
               <div><dt>估算消耗</dt><dd>{proof.estimatedKcal === null ? '未知' : `约 ${proof.estimatedKcal} kcal`}</dd></div>
-              <div><dt>燃烧成分</dt><dd>{proof.burnedComponentIds.length} 个</dd></div>
+              <div><dt>每次供能</dt><dd>{proof.repEnergyKcal === null ? '未知' : `约 ${proof.repEnergyKcal} kcal`}</dd></div>
+              <div><dt>已燃烧</dt><dd>{Object.values(proof.payload.burnedComponentGrams ?? {}).reduce((sum, grams) => sum + grams, 0).toFixed(1)} g</dd></div>
             </dl>
             {saveError ? <p className={styles.saveError} role="alert">{saveError}</p> : null}
-            <p className={styles.proofNote}>
-              运动消耗只是近似游戏反馈，不宣称精确抵消摄入。辅助计数会一直和摄像头识别分开展示。
-            </p>
             <div className={styles.actionRow}>
               {!saved ? (
-                <Button onClick={() => void saveExercise(proof)} loading={saving}>
-                  重试保存记录
-                </Button>
+                <Button onClick={() => void saveExercise(proof)} loading={saving}>重试保存</Button>
               ) : (
-                <span className={styles.savedTag}>✓ 已保存到本机</span>
+                <span className={styles.savedTag}>✓ 已保存</span>
               )}
-              <Button variant="secondary" onClick={saveProof}>保存证明图片</Button>
-              <Link className={styles.outlineLink} to="/">回到玻璃球</Link>
-              <Button variant="ghost" onClick={startSession}>再来一次</Button>
+              <Button variant="secondary" onClick={saveProof}>保存证明</Button>
+              <Button variant="ghost" onClick={startSession} disabled={burnsPending || saving}>再来一次</Button>
             </div>
-          </aside>
-        </div>
-      ) : (
-        <div className={styles.sessionLayout}>
-          <div className={styles.stagePanel}>
-            <div className={styles.videoStage}>
-              <video ref={videoRef} className={styles.video} playsInline muted />
-              <canvas ref={overlayRef} className={styles.overlay} aria-hidden="true" />
-              {status !== 'active' ? (
-                <div className={styles.stageOverlay}>
-                  <span className={styles.stageOrb} aria-hidden="true" />
-                  <h2>{status === 'starting' ? '正在准备运动镜头' : definition.name}</h2>
-                  <p>
-                    {status === 'starting'
-                      ? '一旦启动，摄像头画面只在本地用于姿态识别。'
-                      : '把设备放在能看见你全身的位置，确认动作要点后开始。'}
-                  </p>
-                  {setupError ? <p className={styles.setupError} role="alert">{setupError}</p> : null}
-                  <div className={styles.actionRow}>
-                    {status === 'starting' ? (
-                      <Button variant="secondary" onClick={cancelStart}>取消启动</Button>
-                    ) : (
-                      <>
-                        <Button onClick={() => void startSession()}>开启摄像头并开始</Button>
-                        <Button variant="secondary" onClick={startAuxiliaryOnly}>仅辅助计数</Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ) : null}
-              {status === 'active' ? (
-                <>
-                  <div className={styles.liveBadge}>
-                    <span className={styles.liveDot} />
-                    {cameraReady ? '本地姿态识别中' : '仅辅助计数'}
-                  </div>
-                  <div className={styles.repCounter}>
-                    <strong>{totalReps}</strong>
-                    <span>次</span>
-                  </div>
-                  {flashKey > 0 ? <span key={flashKey} className={styles.flame} aria-hidden="true" /> : null}
-                  <p className={styles.hintLine} aria-live="polite">{hint}</p>
-                </>
-              ) : null}
-            </div>
-            {status === 'active' ? (
-              <div className={styles.sessionControls}>
-                <div className={styles.sourceStats}>
-                  <span><i className={styles.cameraDot} /> 摄像头 {cameraReps}</span>
-                  <span><i className={styles.auxDot} /> 辅助 {auxiliaryReps}</span>
-                  <span>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</span>
-                </div>
-                <div className={styles.actionRow}>
-                  <Button variant="secondary" onClick={addAuxiliary}>
-                    空格 / 辅助 +1
-                  </Button>
-                  <Button variant="danger" onClick={finishSession}>
-                    结束运动
-                  </Button>
-                </div>
+            <Link className={styles.outlineLink} to="/">回到玻璃球</Link>
+          </>
+        ) : (
+          <>
+            {(status === 'active' || status === 'starting' || status === 'finishing') && !cameraReady ? (
+              <div className={styles.bigCount}>
+                <strong>{totalReps}</strong>
+                <span>次</span>
               </div>
-            ) : (
-              <div className={styles.cueStrip}>
-                {definition.cues.map((cue) => <span key={cue}>{cue}</span>)}
-              </div>
-            )}
-          </div>
+            ) : null}
+            {(status === 'active' || status === 'finishing') && repEnergyKcal !== null ? (
+              <p className={styles.energyEstimate}>每次约 {repEnergyKcal} kcal</p>
+            ) : null}
+            {setupError ? <p className={styles.setupError} role="alert">{setupError}</p> : null}
 
-          <aside className={styles.sidePanel}>
-            <div className={styles.sideSection}>
-              <span className={styles.kicker}>WHAT BURNS</span>
-              <h3>球内成分</h3>
-              <p className={styles.sideText}>每个有效动作会消除一个可视化成分，但不会改写营养记录。</p>
-              <div className={styles.objectCloud}>
-                {summary.visualObjects.length === 0 ? (
-                  <span className={styles.noObjects}>当前球里没有可燃烧成分</span>
-                ) : (
-                  summary.visualObjects.map((object) => {
+            <div className={styles.actionRow}>
+              {status === 'starting' ? (
+                <Button variant="secondary" onClick={cancelStart}>取消启动</Button>
+              ) : status === 'finishing' ? (
+                <Button variant="danger" loading>结束运动</Button>
+              ) : status === 'active' ? (
+                <>
+                  {!cameraReady ? <Button variant="secondary" onClick={addAuxiliary}>辅助 +1</Button> : null}
+                  <Button variant="danger" onClick={finishSession}>结束运动</Button>
+                </>
+              ) : (
+                <>
+                  <Button onClick={() => void startSession()}>开启摄像头</Button>
+                  <Button variant="secondary" onClick={() => void startAuxiliaryOnly()}>仅辅助计数</Button>
+                </>
+              )}
+            </div>
+
+            {summary.visualObjects.length > 0 ? (
+              <div className={styles.compartment}>
+                <div className={styles.compartmentHead}>
+                  <h3 className={styles.sideTitle}>球内成分</h3>
+                  <span className={styles.burnMeta}>剩余 {remainingObjects.length} · 消耗 {energyKcal} kcal</span>
+                </div>
+                <div className={styles.objectCloud}>
+                  {summary.visualObjects.map((object) => {
                     const burned = burnedIds.includes(object.id)
                     return (
                       <span
                         key={object.id}
                         className={`${styles.objectChip} ${styles[`object_${object.kind}`]} ${burned ? styles.objectBurned : ''}`}
-                        title={burned ? '已被本次运动消除' : object.label}
+                        title={burned ? '已被本次运动燃尽' : object.label}
                       />
                     )
-                  })
-                )}
+                  })}
+                </div>
               </div>
-              <div className={styles.burnMeta}>
-                <span>已燃烧 {burnedIds.length}</span>
-                <span>剩余 {remainingObjects.length}</span>
+            ) : null}
+
+            <p className={styles.caution}>{definition.caution}</p>
+          </>
+        )}
+      </section>
+
+      {(status === 'starting' && cameraRequested) || (status === 'active' && cameraReady) ? (
+        <div className={styles.cameraPort}>
+          <video ref={videoRef} className={styles.video} playsInline muted />
+          <canvas ref={overlayRef} className={styles.overlay} aria-hidden="true" />
+          {status === 'active' ? (
+            <>
+              <div className={styles.liveBadge}>
+                <span className={styles.liveDot} />
+                本地姿态识别中
               </div>
-            </div>
-
-            <div className={styles.sideSection}>
-              <span className={styles.kicker}>COUNT SOURCE</span>
-              <h3>两种来源，分开算</h3>
-              <ul className={styles.rules}>
-                <li><i className={styles.cameraDot} /> 摄像头识别：姿态完成一个完整动作才计 1 次</li>
-                <li><i className={styles.auxDot} /> 空格辅助：不允许伪装成摄像头结果</li>
-                <li>半程动作和抖动会被过滤</li>
-                <li>结束或离开页面时释放摄像头</li>
-              </ul>
-            </div>
-
-            <div className={styles.sideSection}>
-              <span className={styles.kicker}>SAFETY</span>
-              <h3>动作提醒</h3>
-              <p className={styles.sideText}>{definition.caution}</p>
-              <p className={styles.smallNote}>
-                如果你感到疼痛、眩晕或不适，请立即停止。本页不是医疗或康复建议。
-                <Link to="/settings#privacy">查看摄像头与隐私说明</Link>
-              </p>
-            </div>
-          </aside>
+              <div className={styles.portCount}>
+                <strong>{totalReps}</strong>
+                <span>次</span>
+              </div>
+              {flashKey > 0 ? <span key={flashKey} className={styles.flame} aria-hidden="true" /> : null}
+              <p className={styles.portHint} aria-live="polite">{hint}</p>
+            </>
+          ) : (
+            <p className={styles.startingTag} role="status">{hint}</p>
+          )}
         </div>
-      )}
-    </section>
+      ) : null}
+    </>
   )
 }

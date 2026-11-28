@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>清零球场景</title>
+    <link rel="stylesheet" href="./src/viewer.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="viewer">
+      <header>
+        <h1>清零球场景</h1>
+        <nav id="asset-buttons" aria-label="切换模型"></nav>
+      </header>
+      <canvas id="scene" aria-label="三维模型预览"></canvas>
+      <p id="status" role="status">正在启动 WebGL…</p>
+      <div id="controls" hidden>
+        <button id="play" type="button" hidden>暂停动画</button>
+        <button id="reset" type="button">重置视角</button>
+      </div>
+    </main>
+    <script>
+      import('./src/main.js').catch((error) => {
+        console.error(error);
+        document.querySelector('#status').textContent =
+          '预览启动失败。请检查浏览器是否支持 WebGL 2，以及是否能访问 Three.js CDN。';
+      });
+    </script>
+  </body>
+</html>

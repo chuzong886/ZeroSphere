@@ -20,6 +20,7 @@ function food(overrides: Partial<LocalFood> & Pick<LocalFood, 'id' | 'name'>): L
     nutritionPer100: { caloriesKcal: 40, sugarG: 8, fatG: 0, proteinG: 0 },
     ingredients: [],
     additives: [],
+    keywords: [],
     source: '测试来源',
     sourceType: 'reference',
     sourceUrl: 'https://example.com/food',
@@ -118,6 +119,43 @@ describe('local search ranking', () => {
     expect(searchLocalFoods(foods, '')).toEqual([])
     expect(searchLocalFoods(foods, '   ')).toEqual([])
     expect(searchLocalFoods(foods, '咖啡')).toEqual([])
+  })
+
+  it('finds dishes through aliases, keywords, pinyin initials and multiple tokens', () => {
+    const dish = food({
+      id: 'sc-001',
+      name: '麻婆豆腐',
+      aliases: ['Mapo Tofu'],
+      category: 'dish',
+      servingLabel: '1 人份',
+      servingAmount: 1,
+      servingUnit: 'portion',
+      keywords: ['川菜', '豆腐', 'mapodoufu', 'mpdf'],
+      nutritionPer100: { caloriesKcal: 252.3, sugarG: null, fatG: 13.5, proteinG: 15.5 }
+    })
+    const library = [...foods, dish]
+
+    expect(searchLocalFoods(library, 'Mapo Tofu')[0]).toMatchObject({
+      food: { id: 'sc-001' },
+      match: 'alias'
+    })
+    expect(searchLocalFoods(library, 'mpdf')[0]).toMatchObject({
+      food: { id: 'sc-001' },
+      match: 'keyword'
+    })
+    expect(searchLocalFoods(library, '豆腐')[0]).toMatchObject({
+      food: { id: 'sc-001' },
+      match: 'keyword'
+    })
+    expect(searchLocalFoods(library, '川菜 豆腐')[0]).toMatchObject({
+      food: { id: 'sc-001' },
+      match: 'keyword'
+    })
+    expect(searchLocalFoods(library, '麻婆豆腐饭')[0]).toMatchObject({
+      food: { id: 'sc-001' },
+      match: 'fuzzy'
+    })
+    expect(searchLocalFoods(library, '豆腐 咖啡')).toEqual([])
   })
 
   it('limits candidates to 12', () => {

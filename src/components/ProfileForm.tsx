@@ -63,7 +63,6 @@ export function ProfileForm({
           label="生理性别"
           value={sex}
           onChange={(value) => setSex(value as Sex)}
-          hint="只用于 Mifflin-St Jeor 基础代谢估算"
           error={errors.sex}
         >
           <option value="female">女性</option>
@@ -105,9 +104,6 @@ export function ProfileForm({
       </div>
 
       <div className={styles.footer}>
-        <p>
-          只在本机计算，不会上传。水目标按 35 ml/kg 估算，糖和脂肪参考线只用于可视化，不是医学建议。
-        </p>
         <Button type="submit" loading={saving}>
           {profile ? '更新档案' : '建立身体档案'}
         </Button>

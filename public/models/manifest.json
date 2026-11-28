@@ -1,0 +1,32 @@
+[
+  {
+    "id": "planet-ring",
+    "label": "清零球",
+    "vessel": "sphere",
+    "attachmentNode": "Planet_Ring_Spin_Pivot",
+    "file": "01-planet-ring-animated.glb",
+    "subjectNode": "Planet_Sphere_Glass",
+    "focus": [0, 0.31, 0],
+    "animation": { "clip": "Ring Spin", "durationSeconds": 7.5 }
+  },
+  {
+    "id": "planet-ring-fire",
+    "label": "燃烧球",
+    "vessel": "sphere",
+    "fireMode": true,
+    "attachmentNode": "Planet_Ring_Spin_Pivot",
+    "file": "01-planet-ring-animated.glb",
+    "subjectNode": "Planet_Sphere_Glass",
+    "focus": [0, 0.31, 0],
+    "animation": { "clip": "Ring Spin", "durationSeconds": 7.5, "speed": 4 }
+  },
+  {
+    "id": "glass-bottle",
+    "label": "实验瓶",
+    "vessel": "bottle",
+    "file": "02-glass-bottle-static.glb",
+    "subjectNode": "Bottle_Clear_Glass",
+    "focus": [0, 0.5, 0],
+    "animation": null
+  }
+]

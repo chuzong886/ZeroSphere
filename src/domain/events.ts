@@ -45,7 +45,7 @@ export function createWaterEvent(
 export interface IntakeDraft {
   foodName: string
   amount: number
-  unit: 'g' | 'ml' | 'serving'
+  unit: 'g' | 'ml' | 'serving' | 'portion'
   servingLabel: string
   values: NutrientValues
   ingredients: string[]

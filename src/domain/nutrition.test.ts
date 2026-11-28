@@ -6,7 +6,8 @@ import {
   formatNutrient,
   groupsFromEvent,
   hasAnyIntake,
-  summarizeDay
+  summarizeDay,
+  visualEnergyKcal
 } from './nutrition'
 
 import type { NutrientValues } from './types'
@@ -32,6 +33,14 @@ function intake(id: string, values: NutrientValues = { caloriesKcal: 300, sugarG
 }
 
 describe('visual groups', () => {
+  it('maps nutrient pieces to energy and leaves additives unburnable', () => {
+    expect(visualEnergyKcal('sugar', 5)).toBe(20)
+    expect(visualEnergyKcal('fat', 5)).toBe(45)
+    expect(visualEnergyKcal('protein', 5)).toBe(20)
+    expect(visualEnergyKcal('additive', 5)).toBe(0)
+    expect(visualEnergyKcal('sugar', 0)).toBe(0)
+  })
+
   it('creates one object per 5 grams and deduplicates additives', () => {
     expect(buildVisualGroups({ caloriesKcal: 100, sugarG: 12.4, fatG: 4.9, proteinG: null }, ['磷酸', '磷酸', ' '])).toEqual([
       { kind: 'sugar', label: '方糖', detail: '每块代表约 5 g 糖', count: 2, gramsEach: 5 },
@@ -111,6 +120,31 @@ describe('daily summary', () => {
     expect(summary.exerciseCaloriesKcal).toBe(7)
     expect(summary.eventCount).toBe(3)
     expect(hasAnyIntake(summary)).toBe(false)
+  })
+
+  it('keeps partially burned objects with their remaining grams across sessions', () => {
+    const food = intake('a')
+    const sugarObject = buildVisuals([food]).objects.find((object) => object.kind === 'sugar')!
+    const exercise = (id: string, grams: number) => createExerciseEvent(
+      '2026-11-27',
+      {
+        exerciseType: 'squat',
+        cameraReps: 1,
+        auxiliaryReps: 0,
+        durationSec: 30,
+        met: 5,
+        weightKg: 65,
+        estimatedKcal: 0.3,
+        burnedComponentIds: [],
+        burnedComponentGrams: { [sugarObject.id]: grams }
+      },
+      { id, now }
+    )
+
+    const partial = summarizeDay('2026-11-27', [food, exercise('first', 1.25), exercise('second', 0.75)])
+    expect(partial.visualObjects.find((object) => object.id === sugarObject.id)?.grams).toBe(3)
+    expect(summarizeDay('2026-11-27', [food, exercise('first', 1.25), exercise('second', 3.75)]).visualObjects)
+      .toHaveLength(1)
   })
 
   it('removes burned visual objects from the day', () => {

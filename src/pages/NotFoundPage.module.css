@@ -1,37 +1,78 @@
 .wrap {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 62vh;
-  max-width: 620px;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(420px, calc(100% - 2rem));
+  max-height: calc(100vh - 2 * (var(--hud-gap) + var(--dock-h) + 40px));
+  padding: 2rem 1.8rem;
+  overflow-y: auto;
+  text-align: center;
+  composes: paper from '@/styles/hud.module.css';
+  transform: translate(-50%, -50%);
 }
 
 .code {
-  margin-bottom: -0.4rem;
-  color: rgba(111, 233, 189, 0.16);
   font-family: var(--font-display);
-  font-size: clamp(6rem, 18vw, 12rem);
-  line-height: 1;
+  font-size: clamp(4rem, 14vw, 6.5rem);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(47, 158, 119, 0.4);
 }
 
 .wrap h1 {
-  margin-bottom: 0.7rem;
+  margin: 0.3rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--ink-strong);
 }
 
 .wrap p {
+  margin: 0;
   color: var(--muted);
+  font-size: 0.86rem;
 }
 
 .link {
   display: inline-flex;
-  min-height: 44px;
   align-items: center;
-  margin-top: 0.7rem;
-  padding: 0.6rem 1rem;
-  color: #042019;
-  font-weight: 700;
+  min-height: 44px;
+  margin-top: 0.9rem;
+  padding: 0.6rem 1.3rem;
+  color: #f7fff9;
+  font-size: 0.88rem;
+  font-weight: 650;
   text-decoration: none;
-  background: var(--mint);
+  background: linear-gradient(135deg, #3fae8c, var(--mint-deep));
   border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(31, 122, 91, 0.3);
+  transition: transform 200ms var(--ease-out);
+}
+
+.link:hover {
+  transform: translateY(-1px);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+@media (max-width: 479px) {
+  .wrap {
+    top: auto;
+    bottom: calc(var(--hud-gap) + var(--dock-h));
+    left: var(--hud-gap);
+    right: var(--hud-gap);
+    width: auto;
+    max-height: 46vh;
+    transform: none;
+  }
 }

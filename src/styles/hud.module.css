@@ -1,0 +1,55 @@
+/* 共享象牙纸面：不声明 position / 固定圆角，避免 composes 时覆盖消费方的
+   position:fixed 与 pill 圆角（_bundle 顺序不可控）。颗粒折进 background。 */
+.paper {
+  color: var(--ink);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.55), transparent 42%),
+    linear-gradient(168deg, var(--paper) 0%, var(--paper-2) 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--paper-radius, var(--radius-lg));
+  box-shadow: var(--shadow-md);
+}
+
+.kicker {
+  display: block;
+  color: var(--muted);
+  font-family: var(--font-kai);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.metricValue {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.1;
+  color: var(--ink-strong);
+}
+
+.metricLabel {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.divider {
+  height: 1px;
+  margin: 0.7rem 0;
+  background: var(--line);
+  border: 0;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}

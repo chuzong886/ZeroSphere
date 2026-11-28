@@ -15,6 +15,11 @@ import type {
 const CATEGORY_LIMIT = 40
 const TOTAL_LIMIT = 80
 
+export function visualEnergyKcal(kind: VisualKind, grams: number): number {
+  if (kind === 'additive' || !Number.isFinite(grams) || grams <= 0) return 0
+  return grams * (kind === 'fat' ? 9 : 4)
+}
+
 function emptyTotal(): NutrientTotal {
   return { known: 0, unknown: false }
 }
@@ -163,12 +168,21 @@ export function summarizeDay(date: string, events: DomainEvent[]): DaySummary {
   }
 
   const dayEvents = events.filter((event) => event.localDate === date)
-  const burned = new Set(
-    dayEvents
-      .filter(isExercise)
-      .flatMap((event) => event.payload.burnedComponentIds)
-  )
+  const burned = new Set<string>()
+  const burnedGrams = new Map<string, number>()
+  for (const event of dayEvents.filter(isExercise)) {
+    for (const id of event.payload.burnedComponentIds) burned.add(id)
+    for (const [id, grams] of Object.entries(event.payload.burnedComponentGrams ?? {})) {
+      if (!Number.isFinite(grams) || grams <= 0) continue
+      burnedGrams.set(id, (burnedGrams.get(id) ?? 0) + grams)
+    }
+  }
   const visuals = buildVisuals(dayEvents)
+  const visualObjects = visuals.objects.flatMap((object) => {
+    if (burned.has(object.id)) return []
+    const grams = Math.max(0, object.grams - (burnedGrams.get(object.id) ?? 0))
+    return grams > 0.000001 ? [{ ...object, grams }] : []
+  })
   return {
     date,
     calories,
@@ -178,7 +192,7 @@ export function summarizeDay(date: string, events: DomainEvent[]): DaySummary {
     waterMl: Math.max(0, Math.round(waterMl)),
     exerciseReps,
     exerciseCaloriesKcal: Math.round(exerciseCaloriesKcal),
-    visualObjects: burned.size > 0 ? visuals.objects.filter((object) => !burned.has(object.id)) : visuals.objects,
+    visualObjects,
     visualAggregates: visuals.aggregates,
     eventCount
   }

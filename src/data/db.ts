@@ -87,20 +87,6 @@ export async function resetDbForTests(name = 'zerosphere-test'): Promise<AppData
   return dbPromise
 }
 
-export async function destroyDb(name = currentName): Promise<void> {
-  if (dbPromise) {
-    const db = await dbPromise
-    db.close()
-    dbPromise = null
-  }
-  await new Promise<void>((resolve, reject) => {
-    const request = indexedDB.deleteDatabase(name)
-    request.onsuccess = () => resolve()
-    request.onerror = () => reject(request.error)
-    request.onblocked = () => resolve()
-  })
-}
-
 export async function clearAllData(db: AppDatabase): Promise<void> {
   const tx = db.transaction(
     ['meta', 'profiles', 'events', 'days', 'snapshots', 'outbox'],

@@ -1,388 +1,249 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { appStore } from '@/app/AppStore'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useAppStore } from '@/app/useAppStore'
+import { appStore } from '@/app/AppStore'
 import { usePreferences } from '@/app/preferences'
-import { OrbStage } from '@/components/OrbStage'
+import { useScene, useVessel } from '@/scene/SceneProvider'
+import { experimentLimits } from '@/web3d/experiment'
 import { ProfileForm } from '@/components/ProfileForm'
 import { Button, Field, Sheet } from '@/components/ui'
+import { formatNutrient, visualEnergyKcal } from '@/domain/nutrition'
+import { waterLevelRatio } from '@/domain/profile'
 import { formatChineseDate } from '@/domain/date'
-import { formatNutrient, hasAnyIntake } from '@/domain/nutrition'
 import type { VisualKind, VisualObject } from '@/domain/types'
-import shared from '@/styles/shared.module.css'
 import styles from './TodayPage.module.css'
 
-const KIND_LABEL: Record<VisualKind, string> = {
-  sugar: '方糖',
-  fat: '黄油块',
-  protein: '蛋白球',
-  additive: '添加剂'
+const KINDS: Array<{ kind: VisualKind; label: string; color: string; rule: string }> = [
+  { kind: 'sugar', label: '方糖', color: 'var(--sugar)', rule: '每块约 5 g 糖' },
+  { kind: 'fat', label: '黄油块', color: 'var(--fat)', rule: '每块约 5 g 脂肪' },
+  { kind: 'protein', label: '蛋白球', color: 'var(--protein)', rule: '每颗约 5 g 蛋白质' },
+  { kind: 'additive', label: '添加剂', color: 'var(--additive)', rule: '每种可验证添加剂一颗' }
+]
+
+function DropIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3c3.2 4.1 6 7.3 6 10.5A6 6 0 0 1 6 13.5C6 10.3 8.8 7.1 12 3z" />
+    </svg>
+  )
 }
 
 export function TodayPage() {
-  const today = useAppStore((state) => state.today)
-  const profile = useAppStore((state) => state.profile)
-  const summary = useAppStore((state) => state.summary)
-  const daySeed = useAppStore((state) => state.daySeed)
-  const syncStatus = useAppStore((state) => state.sync.status)
-  const preferences = usePreferences()
-  const [selected, setSelected] = useState<VisualObject | null>(null)
+  const profile = useAppStore((s) => s.profile)
+  const summary = useAppStore((s) => s.summary)
+  const today = useAppStore((s) => s.today)
+  const prefs = usePreferences()
+  const host = useScene()
+  const status = useVessel('planet-ring')
+
+  const [selectedObject, setSelectedObject] = useState<VisualObject | null>(null)
+  const [selectedKind, setSelectedKind] = useState<VisualKind | null>(null)
   const [waterSheet, setWaterSheet] = useState(false)
   const [customWater, setCustomWater] = useState('300')
   const [waterError, setWaterError] = useState('')
-  const [waterBusy, setWaterBusy] = useState(false)
-  const [showList, setShowList] = useState(preferences.listView)
+  const [listPage, setListPage] = useState(0)
+  const sigRef = useRef('')
 
   const goal = profile?.waterGoalMl ?? 2000
-  const waterRatio = goal > 0 ? summary.waterMl / goal : 0
-  const waterPercent = Math.min(100, Math.round(waterRatio * 100))
-  const overGoal = summary.waterMl > goal
+  const ready = Boolean(host) && status.state === 'ready' && status.vessel === 'planet-ring'
 
-  useEffect(() => {
-    setShowList(preferences.listView)
-  }, [preferences.listView])
-
-  const grouped = useMemo(() => {
+  const counts = useMemo(() => {
     const map: Record<VisualKind, number> = { sugar: 0, fat: 0, protein: 0, additive: 0 }
     for (const object of summary.visualObjects) map[object.kind] += 1
     return map
   }, [summary.visualObjects])
 
-  const addWater = async (delta: number) => {
-    if (waterBusy) return
-    setWaterBusy(true)
-    try {
-      await appStore.addWater(delta)
-    } catch (error) {
-      appStore.notify('error', error instanceof Error ? error.message : '饮水记录失败')
-    } finally {
-      setWaterBusy(false)
+  useEffect(() => {
+    if (!host || !ready) return
+    const signature = summary.visualObjects.map((object) => `${object.id}:${object.grams}`).join('|')
+    if (signature === sigRef.current) return
+    let cancelled = false
+    void (async () => {
+      host.clear()
+      let total = 0
+      for (const object of summary.visualObjects) {
+        if (cancelled || total >= experimentLimits.maxPieces) return
+        const definition = host.ingredientByKind(object.kind)
+        if (!definition) continue
+        await host.addPiece(definition, visualEnergyKcal(object.kind, object.grams), object.grams)
+        if (cancelled) return
+        total += 1
+      }
+      // 同步完整成功才写签名：被 StrictMode/换页取消的半成品不得挡住下一遍重同步
+      if (!cancelled) sigRef.current = signature
+    })()
+    return () => {
+      cancelled = true
     }
+  }, [host, ready, summary.visualObjects])
+
+  // 必须排在成分同步之后：experiment.clear() 会把 level/fill 归零，
+  // 依赖 counts 保证换页返回或成分变化后水位重新刷上。
+  useEffect(() => {
+    if (!host || !ready) return
+    host.setLevel(Math.round(waterLevelRatio(summary.waterMl, goal) * 100))
+  }, [host, ready, summary.waterMl, goal, counts])
+
+  const addWater = (delta: number) => {
+    void appStore.addWater(delta)
   }
 
-  const submitCustomWater = async (event: FormEvent) => {
+  const submitCustomWater = (event: FormEvent) => {
     event.preventDefault()
-    const amount = Number(customWater)
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 5000) {
-      setWaterError('请输入 1–5000 ml 的饮水量')
+    const value = Number(customWater)
+    if (!Number.isFinite(value) || value < 1 || value > 5000) {
+      setWaterError('请输入 1–5000 ml')
       return
     }
     setWaterError('')
+    void appStore.addWater(Math.round(value))
     setWaterSheet(false)
-    await addWater(amount)
   }
 
   if (!profile) {
     return (
-      <section className={shared.page}>
-        <div className={styles.intro}>
-          <div className={styles.introCopy}>
-            <p className={shared.eyebrow}>ZeroSphere · 清零球</p>
-            <h1>
-              把今天吃进去的，
-              <br />
-              变成一颗看得见的球。
-            </h1>
-            <p>
-              一杯水、一份饭、一次运动，都会改变球里的世界。这里没有登录墙，记录只保存在这台设备上。
-              先给身体一个基准，玻璃球才知道今天该装多少。
-            </p>
-            <div className={styles.introChips}>
-              <span>本机优先</span>
-              <span>不吃数据饭</span>
-              <span>3D 可交互</span>
-            </div>
-          </div>
-          <div className={styles.introOrb} aria-hidden="true">
-            <span className={styles.introOrbCore} />
-            <span className={styles.sugarChip} />
-            <span className={styles.fatChip} />
-            <span className={styles.proteinChip} />
-          </div>
-        </div>
-
-        <div className={styles.setupCard}>
-          <div className={styles.setupHead}>
-            <div>
-              <p className={shared.eyebrow}>第一步 · 只用 10 秒</p>
-              <h2>建立身体基准</h2>
-              <p>四项数据只用于计算基础代谢、饮水目标与营养参考线，随时可以改。</p>
-            </div>
-            <span className={styles.stepBadge}>01</span>
-          </div>
-          <ProfileForm profile={profile} />
-        </div>
-
-        <div className={styles.previewRow}>
-          <article>
-            <span>之后你会看到</span>
-            <strong>每日一颗玻璃球</strong>
-            <p>成分配料按规则落入球中，拖动、点击都能查看来源。</p>
-          </article>
-          <article>
-            <span>不会发生</span>
-            <strong>没有依据的营养数字</strong>
-            <p>查不到就标未知，不用大模型猜一份宫保鸡丁。</p>
-          </article>
-          <article>
-            <span>到 24 点</span>
-            <strong>自动封存历史</strong>
-            <p>今天变成可回看的标本，明天重新从空球开始。</p>
-          </article>
-        </div>
+      <section className={styles.onboard} aria-label="建立身体档案">
+        <h1>先建立身体档案</h1>
+        <ProfileForm profile={null} />
       </section>
     )
   }
 
+  const kindInfo = selectedKind ? KINDS.find((k) => k.kind === selectedKind) : null
+  const listPageCount = Math.max(1, Math.ceil(summary.visualObjects.length / 5))
+  const safeListPage = Math.min(listPage, listPageCount - 1)
+  const pageObjects = summary.visualObjects.slice(safeListPage * 5, safeListPage * 5 + 5)
+
   return (
-    <section className={shared.page}>
-      <header className={shared.pageHeader}>
-        <div>
-          <p className={shared.eyebrow}>{today.replaceAll('-', ' · ')}</p>
-          <h1>今天的玻璃球</h1>
-          <p>{formatChineseDate(today)}，先把身体照顾好，再谈清零。</p>
-        </div>
-        <div className={styles.headerActions}>
-          {syncStatus === 'needs_review' ? (
-            <Link className={styles.syncLink} to="/settings">
-              有云端记录待确认
-            </Link>
-          ) : null}
-          <Link to="/food" className={styles.logFood}>
-            + 记录进食
-          </Link>
-        </div>
+    <>
+      <header className={styles.hero}>
+        <p className={styles.heroDay}>今日</p>
+        <p className={styles.heroDate}>{formatChineseDate(today)}</p>
+        <span className={styles.heroState}>进行中</span>
       </header>
 
-      <div className={styles.dashboard}>
-        <div className={styles.orbPanel}>
-          <div className={styles.orbTop}>
-            <span className={styles.orbLabel}>TODAY / ORB</span>
-            <button type="button" className={styles.listToggle} onClick={() => setShowList((value) => !value)}>
-              {showList ? '收起列表' : '文本列表'}
-            </button>
+      {prefs.listView ? (
+        <section className={styles.listPanel} aria-label="今日成分列表">
+          <h2 className={styles.panelTitle}>成分列表</h2>
+          <div className={styles.waterActions}>
+            <button type="button" className={styles.waterBtn} onClick={() => addWater(250)}><DropIcon />+250</button>
+            <button type="button" className={styles.waterBtn} onClick={() => addWater(-250)} disabled={summary.waterMl <= 0}><DropIcon />−250</button>
+            <button type="button" className={`${styles.waterBtn} ${styles.waterCustom}`} onClick={() => setWaterSheet(true)}><DropIcon />自定义</button>
           </div>
-          <OrbStage
-            summary={summary}
-            seed={daySeed || today}
-            waterGoalMl={goal}
-            reducedMotion={preferences.reduceMotion}
-            onSelectObject={setSelected}
-          />
-          <div className={styles.orbLegend}>
-            <span>
-              <i className={styles.sugarDot} /> {grouped.sugar} 糖
-            </span>
-            <span>
-              <i className={styles.fatDot} /> {grouped.fat} 脂
-            </span>
-            <span>
-              <i className={styles.proteinDot} /> {grouped.protein} 蛋白
-            </span>
-            <span>
-              <i className={styles.additiveDot} /> {grouped.additive} 添加
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.side}>
-          <article className={styles.waterCard}>
-            <div className={styles.waterHead}>
-              <div>
-                <span className={styles.cardLabel}>饮水</span>
-                <strong>
-                  {summary.waterMl}
-                  <small> / {goal} ml</small>
-                </strong>
-              </div>
-              <span className={styles.waterPercent}>{waterPercent}%</span>
-            </div>
-            <div
-              className={styles.waterTrack}
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={goal}
-              aria-valuenow={summary.waterMl}
-              aria-label="今日饮水进度"
-            >
-              <span style={{ width: `${waterPercent}%` }} />
-            </div>
-            <p className={styles.waterHint}>
-              {overGoal ? '已达到目标，液面保持满杯，真实饮水量仍会继续记录。' : `还差 ${Math.max(0, goal - summary.waterMl)} ml 到今天的参考目标。`}
-            </p>
-            <div className={styles.waterActions}>
-              <Button variant="secondary" onClick={() => void addWater(250)} loading={waterBusy} disabled={waterBusy}>
-                +250 ml
-              </Button>
-              <Button variant="amber" onClick={() => setWaterSheet(true)} disabled={waterBusy}>
-                自定义
-              </Button>
-              <Button variant="ghost" onClick={() => void addWater(-250)} disabled={waterBusy || summary.waterMl <= 0}>
-                −250
-              </Button>
-            </div>
-          </article>
-
-          <div className={styles.statGrid}>
-            <article className={styles.statCard}>
-              <span>摄入</span>
-              <strong>{formatNutrient(summary.calories, ' kcal')}</strong>
-              <small>{hasAnyIntake(summary) ? '由已记录食物汇总' : '还没有食物记录'}</small>
-            </article>
-            <article className={styles.statCard}>
-              <span>糖</span>
-              <strong>{formatNutrient(summary.sugar, ' g')}</strong>
-              <small>参考线 {profile.sugarRefG} g</small>
-            </article>
-            <article className={styles.statCard}>
-              <span>脂肪</span>
-              <strong>{formatNutrient(summary.fat, ' g')}</strong>
-              <small>参考线 {profile.fatRefG} g</small>
-            </article>
-            <article className={styles.statCard}>
-              <span>运动</span>
-              <strong>{summary.exerciseReps} 次</strong>
-              <small>
-                {summary.exerciseReps > 0
-                  ? summary.exerciseCaloriesKcal > 0
-                    ? `约 ${summary.exerciseCaloriesKcal} kcal`
-                    : '消耗不足 1 kcal'
-                  : '等待第一次运动'}
-              </small>
-            </article>
-          </div>
-
-          <article className={styles.quickCard}>
-            <span className={styles.cardLabel}>今天还能做什么</span>
-            <Link to="/food" className={styles.quickLink}>
-              <span className={styles.quickIcon}>01</span>
-              <span>
-                <strong>记录一份食物</strong>
-                <small>条码 / 菜名 / 手动，先看成分再入球</small>
-              </span>
-              <span className={styles.arrow}>→</span>
-            </Link>
-            <Link to="/exercise" className={styles.quickLink}>
-              <span className={styles.quickIcon}>02</span>
-              <span>
-                <strong>开始一次体感运动</strong>
-                <small>摄像头真实计数，空格只算辅助</small>
-              </span>
-              <span className={styles.arrow}>→</span>
-            </Link>
-            <Link to="/archive" className={styles.quickLink}>
-              <span className={styles.quickIcon}>03</span>
-              <span>
-                <strong>翻看历史标本</strong>
-                <small>已封存的日期不可直接改，可补记录</small>
-              </span>
-              <span className={styles.arrow}>→</span>
-            </Link>
-          </article>
-        </div>
-      </div>
-
-      {showList ? (
-        <section className={styles.listSection} aria-label="玻璃球成分文本列表">
-          <div className={shared.sectionTitle}>
-            <h2>球里的全部成分</h2>
-            <span className={styles.listMeta}>文字等价视图</span>
-          </div>
-          {summary.visualObjects.length === 0 && summary.visualAggregates.length === 0 ? (
-            <div className={shared.empty}>还没有成分物体。记录食物后，这里会按真实营养数据列出。</div>
+          {summary.visualObjects.length === 0 ? (
+            <p className={styles.empty}>还没有进食记录。</p>
           ) : (
-            <div className={styles.objectList}>
-              {summary.visualObjects.map((object) => (
-                <button key={object.id} type="button" className={styles.objectRow} onClick={() => setSelected(object)}>
-                  <span className={`${styles.kindDot} ${styles[`dot_${object.kind}`]}`} />
-                  <span>{object.label}</span>
-                  <small>
-                    {object.grams > 0 ? `约 ${object.grams} g` : '来自配料表'} · {KIND_LABEL[object.kind]}
-                  </small>
-                  <span>查看 →</span>
-                </button>
-              ))}
-              {summary.visualAggregates.map((aggregate) => (
-                <div key={`${aggregate.kind}-${aggregate.label}`} className={styles.objectRow}>
-                  <span className={`${styles.kindDot} ${styles[`dot_${aggregate.kind}`]}`} />
-                  <span>{aggregate.label} × {aggregate.count}</span>
-                  <small>超出单球展示上限，合并显示</small>
-                  <span>汇总</span>
+            <>
+              <ul className={styles.objectList}>
+                {pageObjects.map((object) => (
+                  <li key={object.id}>
+                    <button type="button" className={styles.objectRow} onClick={() => setSelectedObject(object)}>
+                      <span className={styles.dot} style={{ background: `var(--${object.kind})` }} aria-hidden="true" />
+                      {object.label}
+                      <span className={styles.objectGrams}>{object.grams} g</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {listPageCount > 1 ? (
+                <div className={styles.pager}>
+                  <button type="button" onClick={() => setListPage(safeListPage - 1)}
+                    disabled={safeListPage === 0} aria-label="上一页">‹</button>
+                  <span className={styles.pagerCount}>{safeListPage + 1} / {listPageCount}</span>
+                  <button type="button" onClick={() => setListPage(safeListPage + 1)}
+                    disabled={safeListPage >= listPageCount - 1} aria-label="下一页">›</button>
                 </div>
-              ))}
-            </div>
+              ) : null}
+            </>
           )}
         </section>
-      ) : null}
+      ) : (
+        <section className={styles.panel} aria-label="今日读数">
+          <h2 className={styles.panelTitle}>今日读数</h2>
+          <div className={styles.waterActions}>
+            <button type="button" className={styles.waterBtn} onClick={() => addWater(250)} aria-label="加 250 毫升水"><DropIcon />+250</button>
+            <button type="button" className={styles.waterBtn} onClick={() => addWater(-250)} disabled={summary.waterMl <= 0} aria-label="减 250 毫升水"><DropIcon />−250</button>
+            <button type="button" className={`${styles.waterBtn} ${styles.waterCustom}`} onClick={() => setWaterSheet(true)}><DropIcon />自定义</button>
+          </div>
 
-      <Sheet
-        open={Boolean(selected)}
-        title={selected?.label ?? '成分详情'}
-        description={selected ? KIND_LABEL[selected.kind] : undefined}
-        onClose={() => setSelected(null)}
-        footer={<Button onClick={() => setSelected(null)}>知道了</Button>}
-      >
-        {selected ? (
-          <div className={styles.objectDetail}>
-            <span className={`${styles.detailOrb} ${styles[`dot_${selected.kind}`]}`} />
-            <dl>
-              <div>
-                <dt>代表什么</dt>
-                <dd>{selected.detail}</dd>
-              </div>
-              <div>
-                <dt>约合</dt>
-                <dd>{selected.grams > 0 ? `${selected.grams} 克` : '来自可验证配料表的一项'}</dd>
-              </div>
-              <div>
-                <dt>来源记录</dt>
-                <dd>{selected.sourceEventId}</dd>
-              </div>
-            </dl>
-            <p>物体只表达营养或配料事实，不代表医学结论。来源食物可在历史时间线中回看。</p>
+          <div className={styles.metrics}>
+            <div className={styles.metric}>
+              <span className={styles.metricValue}>{formatNutrient(summary.calories, 'kcal')}</span>
+              <span className={styles.metricLabel}>热量</span>
+            </div>
+            <div className={styles.metric}>
+              <span className={styles.metricValue}>{formatNutrient(summary.sugar, 'g')}</span>
+              <span className={styles.metricLabel}>
+                <span className={styles.dot} style={{ background: 'var(--sugar)' }} aria-hidden="true" />糖
+              </span>
+            </div>
+            <div className={styles.metric}>
+              <span className={styles.metricValue}>{formatNutrient(summary.fat, 'g')}</span>
+              <span className={styles.metricLabel}>
+                <span className={styles.dot} style={{ background: 'var(--fat)' }} aria-hidden="true" />脂肪
+              </span>
+            </div>
+            <div className={styles.metric}>
+              <span className={styles.metricValue}>{formatNutrient(summary.protein, 'g')}</span>
+              <span className={styles.metricLabel}>
+                <span className={styles.dot} style={{ background: 'var(--protein)' }} aria-hidden="true" />蛋白质
+              </span>
+            </div>
+          </div>
+
+          <hr className={styles.divider} />
+
+          <div className={styles.legend}>
+            {KINDS.map(({ kind, label, color }) => (
+              <button key={kind} type="button" className={styles.legendRow} onClick={() => setSelectedKind(kind)}>
+                <span className={styles.dot} style={{ background: color }} aria-hidden="true" />
+                <span className={styles.legendName}>{label}</span>
+                <span className={styles.legendCount}>{counts[kind]}</span>
+              </button>
+            ))}
+          </div>
+          {summary.visualObjects.length === 0 ? <p className={styles.empty}>球里还是空的，去进食页放入第一颗。</p> : null}
+        </section>
+      )}
+
+      <Sheet open={waterSheet} title="自定义饮水" onClose={() => setWaterSheet(false)}
+        footer={<Button type="submit" form="water-form">记录</Button>}>
+        <form id="water-form" onSubmit={submitCustomWater} noValidate>
+          <div className={styles.quickAmounts}>
+            {[150, 250, 350, 500].map((amount) => (
+              <button key={amount} type="button" onClick={() => setCustomWater(String(amount))}>{amount}</button>
+            ))}
+          </div>
+          <Field label="饮水量" type="number" inputMode="numeric" min={1} max={5000} suffix="ml"
+            value={customWater} onChange={(e) => setCustomWater(e.target.value)} error={waterError} />
+        </form>
+      </Sheet>
+
+      <Sheet open={Boolean(selectedObject)} title={selectedObject?.label ?? ''} onClose={() => setSelectedObject(null)}>
+        {selectedObject ? (
+          <div>
+            <span className={styles.detailKind}>
+              <span className={styles.dot} style={{ background: `var(--${selectedObject.kind})` }} aria-hidden="true" />
+              {KINDS.find((k) => k.kind === selectedObject.kind)?.label}
+            </span>
+            <div className={styles.detailGrams}>{selectedObject.grams} g</div>
+            <p className={styles.detailNote}>{selectedObject.detail}</p>
           </div>
         ) : null}
       </Sheet>
 
-      <Sheet
-        open={waterSheet}
-        title="记录一次饮水"
-        description="按真实喝下的量记录，液面是视觉反馈，不会替代记录。"
-        onClose={() => setWaterSheet(false)}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setWaterSheet(false)}>
-              取消
-            </Button>
-            <Button type="submit" form="custom-water-form" loading={waterBusy}>
-              记录饮水
-            </Button>
-          </>
-        }
-      >
-        <form id="custom-water-form" onSubmit={submitCustomWater} className={styles.waterForm}>
-          <Field
-            label="饮水量"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={5000}
-            suffix="ml"
-            value={customWater}
-            onChange={(event) => setCustomWater(event.target.value)}
-            error={waterError}
-            autoFocus
-          />
-          <div className={styles.quickAmounts}>
-            {[150, 250, 350, 500].map((amount) => (
-              <button key={amount} type="button" onClick={() => setCustomWater(String(amount))}>
-                {amount} ml
-              </button>
-            ))}
+      <Sheet open={Boolean(kindInfo)} title={kindInfo?.label ?? ''} onClose={() => setSelectedKind(null)}>
+        {kindInfo ? (
+          <div>
+            <span className={styles.detailKind}>
+              <span className={styles.dot} style={{ background: kindInfo.color }} aria-hidden="true" />
+              换算规则
+            </span>
+            <div className={styles.detailGrams}>{counts[kindInfo.kind]} 个</div>
+            <p className={styles.detailNote}>{kindInfo.rule}。只统计可验证字段，未知营养不计入。</p>
           </div>
-          <p className={styles.formNote}>杯量不确定时可以估一个值，之后可用负量修正。</p>
-        </form>
+        ) : null}
       </Sheet>
-    </section>
+    </>
   )
 }

@@ -263,24 +263,3 @@ export function Sheet({
     document.body
   )
 }
-
-export function EmptyState({
-  title,
-  children,
-  action
-}: {
-  title: string
-  children?: ReactNode
-  action?: ReactNode
-}) {
-  return (
-    <div className={styles.emptyState}>
-      <span className={styles.emptyOrb} aria-hidden="true" />
-      <div>
-        <h3>{title}</h3>
-        {children ? <p>{children}</p> : null}
-      </div>
-      {action}
-    </div>
-  )
-}

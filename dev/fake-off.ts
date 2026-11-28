@@ -35,7 +35,7 @@ export function createFakeOpenFoodFacts(): FakeOpenFoodFacts {
   const calls: string[] = []
   let mode: FakeOpenFoodFactsMode = 'normal'
 
-  const fetchImpl = async (input: string | URL | Request, init?: RequestInit) => {
+  const fetchImpl = async (input: string | URL | Request, _init?: RequestInit) => {
     const url = new URL(String(input))
     calls.push(url.toString())
     if (mode === 'rate_limited') {

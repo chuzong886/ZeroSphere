@@ -14,11 +14,12 @@
     "test:e2e": "playwright test",
     "validate:foods": "tsx scripts/validate-foods.ts",
     "validate:migration": "node scripts/validate-migration.mjs",
-    "test:function": "vitest run functions/tests"
+    "test:function": "vitest run tests/functions"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^0.10.22",
     "@zxing/browser": "^0.1.5",
+    "@zxing/library": "^0.21.0",
     "idb": "^8.0.3",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
@@ -36,6 +37,8 @@
     "@vitejs/plugin-react": "^5.0.0",
     "fake-indexeddb": "^6.2.2",
     "jsdom": "^26.1.0",
+    "opencc-js": "^1.4.2",
+    "pinyin-pro": "^3.29.5",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "vite": "^7.1.3",

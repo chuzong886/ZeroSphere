@@ -1,0 +1,6 @@
+[
+  { "id": "marshmallow", "kind": "sugar", "label": "棉花糖", "shape": "marshmallow", "radius": 0.047, "floatOffset": 0.023, "file": "ingredient-marshmallow.glb" },
+  { "id": "butter", "kind": "fat", "label": "黄油块", "shape": "butter", "radius": 0.052, "floatOffset": 0.01, "file": "ingredient-butter.glb" },
+  { "id": "orb", "kind": "protein", "label": "蛋白球", "shape": "orb", "radius": 0.044, "floatOffset": -0.014, "file": "ingredient-orb.glb" },
+  { "id": "star", "kind": "additive", "label": "星星糖", "shape": "star", "radius": 0.045, "floatOffset": null, "file": "ingredient-star.glb" }
+]

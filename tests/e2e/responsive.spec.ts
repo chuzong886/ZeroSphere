@@ -26,8 +26,8 @@ test.describe('responsive and touch-friendly layout', () => {
       await expect(page.locator('#main')).toBeVisible()
       await expectNoHorizontalOverflow(page)
     }
-    await expect(page.getByRole('navigation', { name: '移动导航' })).toBeVisible()
-    await expect(page.getByRole('complementary', { name: '主导航' })).toBeHidden()
+    await expect(page.getByRole('navigation', { name: '主导航' })).toBeVisible()
+    await expectNoHorizontalOverflow(page)
   })
 
   test('tablet and landscape sizes keep routes usable', async ({ page }) => {
@@ -50,19 +50,18 @@ test.describe('responsive and touch-friendly layout', () => {
   test('desktop uses the side rail and hides the mobile tab bar', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await onboard(page)
-    await expect(page.getByRole('complementary', { name: '主导航' })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: '移动导航' })).toBeHidden()
+    await expect(page.getByRole('navigation', { name: '主导航' })).toBeVisible()
     await expectNoHorizontalOverflow(page)
   })
 
   test('touch taps work on the mobile tab bar and primary actions', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await onboard(page)
-    await page.getByRole('navigation', { name: '移动导航' }).getByRole('link', { name: '进食' }).click()
-    await expect(page.getByRole('heading', { name: '吃东西，先把账算清。' })).toBeVisible()
-    await page.getByRole('navigation', { name: '移动导航' }).getByRole('link', { name: '今日' }).click()
-    await page.getByRole('button', { name: '+250 ml' }).tap()
-    await expect(page.getByRole('progressbar', { name: '今日饮水进度' })).toHaveAttribute(
+    await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: /进食/ }).click()
+    await expect(page.getByRole('heading', { name: '记一份' })).toBeVisible()
+    await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: /今日/ }).click()
+    await page.getByRole('button', { name: '加 250 毫升水' }).tap()
+    await expect(page.getByRole('progressbar', { name: '饮水进度' })).toHaveAttribute(
       'aria-valuenow',
       '250'
     )

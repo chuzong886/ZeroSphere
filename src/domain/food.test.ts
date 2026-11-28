@@ -5,7 +5,8 @@ import {
   normalizeSearchText,
   optionalNonNegative,
   requirePositive,
-  scaleNutrients
+  scaleNutrients,
+  servingUnitLabel
 } from './food'
 import type { LocalFood } from './types'
 
@@ -20,6 +21,7 @@ const food: LocalFood = {
   nutritionPer100: { caloriesKcal: 61, sugarG: 4.8, fatG: 3.3, proteinG: 3.2 },
   ingredients: [],
   additives: [],
+  keywords: [],
   source: '测试数据',
   sourceType: 'reference',
   sourceUrl: 'https://example.com/milk'
@@ -64,6 +66,14 @@ describe('nutrient scaling', () => {
   it('converts a local food serving', () => {
     expect(foodToNutrients(food).sugarG).toBe(12)
     expect(foodToNutrients(food, 2).caloriesKcal).toBe(305)
+  })
+
+  it('treats portion nutrition as already per serving', () => {
+    const perServing = { caloriesKcal: 252.3, sugarG: null, fatG: 13.5, proteinG: 15.5 }
+    expect(scaleNutrients(perServing, 1, 'portion')).toEqual(perServing)
+    expect(scaleNutrients(perServing, 2, 'portion').caloriesKcal).toBe(504.6)
+    expect(servingUnitLabel('portion')).toBe('份')
+    expect(servingUnitLabel('ml')).toBe('ml')
   })
 })
 

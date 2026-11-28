@@ -13,8 +13,8 @@ try {
 
 try {
   const foods = validateFoodDataset(parsed)
-  if (foods.length < 60) {
-    throw new Error(`食物库只有 ${foods.length} 项，首版本至少需要 60 项`)
+  if (foods.length < 1000) {
+    throw new Error(`食物库只有 ${foods.length} 项，至少需要 1000 项`)
   }
   let unknownNutrients = 0
   for (const food of foods) {
@@ -23,6 +23,15 @@ try {
     }
     if (food.sourceType === 'usda' && !food.sourceUrl.includes('fdc.nal.usda.gov')) {
       throw new Error(`${food.id} 标为 USDA 但来源不是 FoodData Central`)
+    }
+    if (food.sourceType === 'taiwan-fda' && !food.sourceUrl.includes('data.gov.tw/dataset/8543')) {
+      throw new Error(`${food.id} 标为台湾官方数据但来源不是 data.gov.tw`)
+    }
+    if (
+      food.sourceType === 'scientific-data' &&
+      !food.sourceUrl.includes('doi.org/10.6084/m9.figshare.28457018')
+    ) {
+      throw new Error(`${food.id} 标为论文数据集但来源不是 Figshare 记录`)
     }
   }
   const categories = foods.reduce<Record<string, number>>((acc, food) => {

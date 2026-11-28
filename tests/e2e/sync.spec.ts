@@ -29,8 +29,11 @@ test.describe('cloud sync against the local fake function', () => {
     await commitManualFood(page)
 
     await page.goto('/settings')
-    await expect(page.getByText('未检测到 Qoder 登录。登录入口只在部署到 Qoder Sites 后可用。')).toBeVisible()
+    await page.getByRole('tab', { name: '同步' }).click()
+    await expect(page.getByText('未检测到 Qoder 登录。', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: '使用 Qoder 账号登录' }).click()
+    await expect(page).toHaveURL(/\/settings$/)
+    await page.getByRole('tab', { name: '同步' }).click()
     await expect(page.getByText('已登录，尚未关联云同步')).toBeVisible({ timeout: 10_000 })
 
     await page.getByRole('button', { name: '合并本机记录并启用' }).click()
@@ -42,6 +45,7 @@ test.describe('cloud sync against the local fake function', () => {
 
     await addWaterPending(page)
     await page.goto('/settings')
+    await page.getByRole('tab', { name: '同步' }).click()
     await page.getByRole('button', { name: '立即同步' }).click()
     await expect(page.getByRole('status').filter({ hasText: '已与 Qoder 账号同步' })).toBeVisible()
 
@@ -50,12 +54,14 @@ test.describe('cloud sync against the local fake function', () => {
     const download = await downloadPromise
     expect(download.suggestedFilename()).toMatch(/^zerosphere-cloud-\d{4}-\d{2}-\d{2}\.json$/)
 
-    await page.getByRole('button', { name: '删除云端数据' }).click()
+    await page.getByRole('tab', { name: '数据' }).click()
+    await page.getByRole('button', { name: '删除', exact: true }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.getByPlaceholder('删除').fill('删除')
     await page.getByRole('button', { name: '确认删除' }).click()
-    await expect(page.getByText('云端数据已删除。本机记录不受影响。')).toBeVisible()
+    await expect(page.getByText('云端数据已删除。本机记录不受影响。', { exact: true })).toBeVisible()
 
+    await page.getByRole('tab', { name: '同步' }).click()
     await page.getByRole('button', { name: '停用同步' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.getByRole('button', { name: '确认停用' }).click()
@@ -74,12 +80,13 @@ test.describe('cloud sync against the local fake function', () => {
     await queueConflictingEvent(page)
     await page.getByRole('button', { name: '立即同步' }).click()
     await expect(page.getByText('需要确认').first()).toBeVisible()
-    await expect(page.getByText('云端和本机存在不同版本。为了避免覆盖，本机版本被保留。')).toBeVisible()
-    await page.getByRole('button', { name: '已查看，清除提示' }).click()
+    await expect(page.getByText('云端和本机存在不同版本，本机版本被保留。', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: '清除提示', exact: true }).click()
     await expect(page.getByText('已清除冲突提示。本机版本仍然保留。')).toBeVisible()
 
     await addWaterPending(page)
     await page.goto('/settings')
+    await page.getByRole('tab', { name: '同步' }).click()
     let aborted = false
     await page.route('**/api/sync/apply', async (route) => {
       if (!aborted) {

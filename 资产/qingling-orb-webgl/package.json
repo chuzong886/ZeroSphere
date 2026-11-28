@@ -1,0 +1,10 @@
+{
+  "name": "qingling-orb-webgl",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node --check src/main.js && node scripts/check-assets.mjs"
+  }
+}

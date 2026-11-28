@@ -1,36 +1,69 @@
 :root {
   color-scheme: dark;
-  --bg: #06130f;
-  --bg-soft: #0b1d17;
-  --panel: rgba(14, 38, 31, 0.82);
-  --panel-strong: #102a23;
-  --panel-light: rgba(255, 255, 255, 0.055);
-  --line: rgba(174, 255, 224, 0.14);
-  --line-strong: rgba(174, 255, 224, 0.3);
-  --text: #f1fff8;
-  --muted: #a2bdb2;
-  --muted-strong: #c4d9d0;
-  --mint: #6fe9bd;
-  --mint-deep: #1f9e79;
-  --mint-soft: rgba(111, 233, 189, 0.14);
-  --amber: #ffd478;
-  --amber-soft: rgba(255, 212, 120, 0.14);
-  --sugar: #fff7df;
-  --fat: #ffc75f;
-  --protein: #6fe9bd;
-  --additive: #8ddcff;
-  --danger: #ff8f8f;
-  --danger-soft: rgba(255, 143, 143, 0.12);
-  --shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.42);
-  --shadow-md: 0 14px 35px rgba(0, 0, 0, 0.28);
-  --radius-xl: 32px;
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --radius-sm: 12px;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Noto Serif SC', 'Songti SC', serif;
-  --font-body: 'Avenir Next', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --page-max: 1240px;
-  --rail-width: 92px;
+
+  /* 场景：深空星野（WebGL 画布底色） */
+  --space: #060b18;
+  --space-2: #0a1226;
+  --star: #f3efe5;
+
+  /* HUD 材质：象牙纸 */
+  --paper: #f3efe5;
+  --paper-2: #ece5d4;
+  --paper-3: #e3dac6;
+  --paper-glass: rgba(243, 239, 229, 0.9);
+
+  /* 墨色文字 */
+  --ink: #232a33;
+  --ink-strong: #161b22;
+  --muted-strong: #3d4650;
+  --muted: #5b6470;
+  --ink-faint: #8a919c;
+  --text: var(--ink);
+
+  /* 纸面上的线 */
+  --line: rgba(35, 42, 51, 0.14);
+  --line-strong: rgba(35, 42, 51, 0.3);
+  --stroke: rgba(35, 42, 51, 0.1);
+
+  /* 信号色：薄荷=进行中，琥珀=已封存 */
+  --mint: #2f9e77;
+  --mint-deep: #1f7a5b;
+  --mint-soft: rgba(47, 158, 119, 0.13);
+  --amber: #b9772a;
+  --amber-soft: rgba(185, 119, 42, 0.15);
+  --danger: #bf4a30;
+  --danger-soft: rgba(191, 74, 48, 0.12);
+
+  /* 四类成分（与 GLB 食材一致） */
+  --sugar: #d9b45e;
+  --fat: #d9803a;
+  --protein: #3fae8c;
+  --additive: #3f97c9;
+  --glass-ice: #a9ecff;
+
+  /* 悬浮在深空上的浅色文字 */
+  --on-space: #f3efe5;
+  --on-space-muted: rgba(243, 239, 229, 0.62);
+
+  /* 层次：纸片浮在星野上 */
+  --shadow-lg: 0 30px 70px rgba(2, 6, 16, 0.55), 0 4px 14px rgba(2, 6, 16, 0.4);
+  --shadow-md: 0 16px 40px rgba(2, 6, 16, 0.45);
+  --shadow-sm: 0 8px 22px rgba(2, 6, 16, 0.38);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 9px;
+
+  /* 字体：宋体标题 / 系统黑体正文 / 楷体批注 / 衬线表格数字 */
+  --font-display: 'Songti SC', 'Noto Serif SC', 'Iowan Old Style', 'Palatino Linotype', serif;
+  --font-body: 'PingFang SC', 'Microsoft YaHei', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-kai: 'Kaiti SC', 'KaiTi', 'STKaiti', 'Songti SC', serif;
+  --font-mono: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', serif;
+
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --hud-gap: clamp(0.75rem, 2vw, 1.5rem);
+  /* 底部浮空坞预留高度：桌面仅章节条，横排工具栏/双排工具栏时覆写 */
+  --dock-h: 76px;
 }
 
 * {
@@ -38,37 +71,26 @@
 }
 
 html {
-  min-height: 100%;
-  background: var(--bg);
+  height: 100%;
+  background: var(--space);
 }
 
 body {
   min-width: 320px;
-  min-height: 100vh;
+  height: 100%;
   margin: 0;
+  overflow: hidden;
   color: var(--text);
   font-family: var(--font-body);
-  line-height: 1.55;
-  background:
-    radial-gradient(circle at 18% 10%, rgba(49, 181, 137, 0.18), transparent 36rem),
-    radial-gradient(circle at 90% 16%, rgba(255, 202, 105, 0.09), transparent 28rem),
-    linear-gradient(160deg, #071712 0%, #05100d 64%, #0b1c16 100%);
-  background-attachment: fixed;
+  font-size: 15px;
+  line-height: 1.6;
+  background: var(--space);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-body::before {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  content: '';
-  opacity: 0.32;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(circle at 45% 20%, black, transparent 74%);
+#root {
+  height: 100%;
 }
 
 button,
@@ -83,7 +105,7 @@ button {
 }
 
 a {
-  color: var(--mint);
+  color: var(--mint-deep);
 }
 
 h1,
@@ -98,27 +120,33 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   font-weight: 600;
 }
 
 h1 {
-  font-size: clamp(2rem, 5vw, 4.2rem);
-  line-height: 1.02;
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  line-height: 1.04;
 }
 
 h2 {
-  font-size: clamp(1.35rem, 2.6vw, 2rem);
-  line-height: 1.15;
+  font-size: clamp(1.3rem, 2.3vw, 1.8rem);
+  line-height: 1.18;
 }
 
 h3 {
-  font-size: 1.16rem;
+  font-size: 1.08rem;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
 }
 
 ::selection {
-  color: #062019;
-  background: var(--mint);
+  color: var(--paper);
+  background: var(--mint-deep);
 }
 
 :focus-visible {
@@ -138,6 +166,31 @@ h3 {
   border: 0 !important;
 }
 
+/* 纸面滚动条 */
+.paperScroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-3) transparent;
+}
+
+.paperScroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.paperScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.paperScroll::-webkit-scrollbar-thumb {
+  background: var(--paper-3);
+  border-radius: 999px;
+  border: 2px solid var(--paper);
+}
+
+.paperScroll::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-faint);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -148,3 +201,6 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 浮空坞预留：章节条 + 控制按钮 + 间隙。
+   场景工具栏默认折叠，只在点击后浮出，不再占常驻高度 */
