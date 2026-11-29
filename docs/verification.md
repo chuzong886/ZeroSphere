@@ -1,6 +1,6 @@
 # 清零球验收记录（本机 + Qoder Sites）
 
-记录时间：2026-11-28。本机结果来自生产构建与本地 fake Function；同日已将完整版本发布到 Qoder Sites 私有站点，云端登录、同步、条码与摄像头仍待在已登录浏览器/真机验收。
+记录时间：2026-11-28。本机结果来自生产构建与本地 fake Function；同日已将完整版本发布到 Qoder Sites 并设为公开站点，云端登录、同步与摄像头仍待在已登录浏览器/真机验收。
 
 ## 1. 实现环境
 
@@ -44,7 +44,7 @@ Playwright 覆盖：建档、饮水、刷新、断网重开、手动食物、本
 - 单元测试覆盖：非燃烧形态拒绝燃烧、跨成分能量分配、添加剂不燃烧、部分燃烧跨会话累计。
 - 桌面 1280×800 与手机 390×844 均完成实测；手机文档尺寸等于视口尺寸，无滚动溢出。
 
-![红色燃烧球](screenshots/07-burning-orb.png)
+![红色燃烧球](screenshots/11-exercise-burning.png)
 
 ## 3. 性能记录
 
@@ -99,13 +99,14 @@ Playwright 覆盖：建档、饮水、刷新、断网重开、手动食物、本
 - 真实低端手机上的 3D 球体帧率与发热。
 - 已登录浏览器中的 Qoder 登录、云端同步/条码与 HTTPS 摄像头；对应 14.7、14.8 尚未完成。
 
-站点当前保持私有；未获授权不改为公开、不分享访问权限。
+站点已按大赛要求设为公开；如需改回私有或重新发布，先取得用户确认。
 
 ## 7. Qoder Sites 发布记录
 
-- 2026-11-28：创建私有站点 `https://zerosphere-z7x8y574swz.qoder.zone`；静态 bootstrap 草稿 ready 且未发布。
+- 2026-11-28：创建站点 `https://zerosphere-z7x8y574swz.qoder.zone`；静态 bootstrap 草稿 ready 且未发布。2026-11-29 按大赛要求设为公开，`access_mode: public`。
 - 申请 `function_backend` 的 Functions 与 Database，应用四表迁移并刷新 schema；`profiles`、`events`、`snapshots`、`food_barcode_cache` 与两个索引均存在。
 - 完整草稿包含 `dist/`、`functions/`、`databaseAccess: read_write`、`spa: true`；发布后 `published: true`，`app` Function 为 published/active。
 - 首次完整包约 20.5 MB，上传在 45 秒超时；移除 `forVisionTasks` 不会加载的 `vision_wasm_module_internal.*` 后重建并发布成功。
-- 未认证请求返回 401 属于私有站点登录门禁；已登录浏览器内的 `/api/health`、`/api/me`、`/api/sync/pull`、条码与摄像头验收尚未执行。
+- 公开后线上抽查：首页与 `/food` 深层路由返回 200；`/functions/v1/app/api/health` 返回数据库 `ok`；真实条码 `3017620422003` 命中 Nutella；未登录访问 `/api/me`、`/api/sync/pull` 返回 `login_required`，属账号接口的预期登录门禁。
+- 已登录浏览器内的同步、账号导出/删除与 HTTPS 摄像头验收尚未执行。
 - 部署包不包含 `.qoder.site` 本地绑定、`_qoder/`、测试夹具或 `.env`；`functions/` 仅保留 `index.ts` 与 `routes.mjs`，测试位于 `tests/functions/`。

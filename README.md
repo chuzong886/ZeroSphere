@@ -4,21 +4,21 @@
 
 ZeroSphere 面向大学生：吃进去的糖、脂肪、蛋白质会以真实感的三维物体落进当天玻璃球，喝水改变液面高度，做运动时球内物质随之燃烧。每天 24:00，当天的球被封存为历史标本，随时可以拿出来旋转、回看。
 
-> 2026 Qoder 校园创意大赛参赛作品 · 已发布至 Qoder Sites 私有站点（需 Qoder 登录）：https://zerosphere-z7x8y574swz.qoder.zone
+> 2026 Qoder 校园创意大赛参赛作品 · 已发布至 Qoder Sites 公开站点：https://zerosphere-z7x8y574swz.qoder.zone
 
 ## 预览
 
 | 今日玻璃球 | 饮食记录 |
 | --- | --- |
-| ![今日](docs/screenshots/01-today.png) | ![饮食](docs/screenshots/02-food-search.png) |
+| ![今日](docs/screenshots/15-today-current.png) | ![饮食](docs/screenshots/16-food-search-current.png) |
 
-| 体感运动 | 历史球库 |
+| 体感运动 | 历史时间线 |
 | --- | --- |
-| ![运动](docs/screenshots/03-exercise.png) | ![历史](docs/screenshots/04-archive.png) |
+| ![运动](docs/screenshots/17-exercise-camera-current.png) | ![历史](docs/screenshots/21-archive-timeline.png) |
 
 | 红色燃烧球 |
 | --- |
-| ![燃烧球](docs/screenshots/07-burning-orb.png) |
+| ![燃烧球](docs/screenshots/11-exercise-burning.png) |
 
 ## 核心体验
 
@@ -133,7 +133,7 @@ npm run dev:api
 
 ## 部署说明
 
-- 线上站点：https://zerosphere-z7x8y574swz.qoder.zone（Qoder Sites 私有站点，需 Qoder 登录）。当前 Release 已验证 `published: true`，包含静态 SPA、单个 `app` Edge Function 与 `function_backend` 数据库。
+- 线上站点：https://zerosphere-z7x8y574swz.qoder.zone（Qoder Sites 公开站点，无需登录即可使用本地核心功能；账号同步需 Qoder 登录）。当前 Release 已验证 `published: true`，包含静态 SPA、单个 `app` Edge Function 与 `function_backend` 数据库。
 - 数据库包含 `profiles`、`events`、`snapshots`、`food_barcode_cache` 四张表；Function 以 Qoder 身份隔离用户数据，浏览器不直连数据库。
 - 前端为静态单页应用：`npm run build` 后将 `dist/` 发布到任意静态托管即可获得本地优先版本。
 - 条码代理、Qoder 账号登录、跨设备同步与云端删除依赖 Functions 与 Database；纯静态部署下这些能力不可用，本机档案、进食、饮水、运动与历史仍可用。
